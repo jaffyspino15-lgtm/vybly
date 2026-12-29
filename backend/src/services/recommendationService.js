@@ -190,7 +190,132 @@ export function getDominantPalette(products = []) {
   return [...new Set(top)].slice(0, 4);
 }
 
-const DEFAULT_SLOT_ORDER = ['lamp', 'mat', 'organizer', 'audio', 'accessory', 'fashion'];
+const DEFAULT_SLOT_ORDER = ['dress', 'shoes', 'bag', 'jewelry', 'accessory', 'outerwear'];
+
+const OUTFIT_SLOT_CONFIG = {
+  dress: ['dress', 'shoes', 'bag', 'jewelry', 'accessory', 'outerwear'],
+  separates: ['top', 'bottom', 'shoes', 'bag', 'jewelry', 'accessory', 'outerwear'],
+};
+
+export function buildSmartOutfit({
+  products = [],
+  aesthetics = [],
+  mode = 'dress', // 'dress' | 'separates'
+  budget = 260,
+  blend = [],
+  palette = [],
+  lockedSlots = {},
+  excludeIds = [],
+  includeOuterwear = false,
+  feedbackAffinity = {},
+}) {
+  const safeMode = mode === 'separates' ? 'separates' : 'dress';
+  const safeBudget = Math.max(40, Number(budget) || 260);
+  const normalizedBlend = normalizeBlend(blend);
+  const excludedSet = new Set(Array.isArray(excludeIds) ? excludeIds : []);
+  const productsById = new Map(products.map((p) => [p.id, p]));
+
+  const baseSlots = OUTFIT_SLOT_CONFIG[safeMode].filter(
+    (s) => s !== 'outerwear' || includeOuterwear
+  );
+
+  // Score all products for the vibe + palette
+  const scoredBySlot = new Map();
+  for (const p of products) {
+    if (p.in_stock === false) continue;
+    const slot = p.slot_type || 'accessory';
+    const score = computeVibeScore(p, { blend: normalizedBlend, palette, feedbackAffinity });
+    const entry = {
+      product: p,
+      matchScore: score.matchScore,
+      reasons: score.reasons,
+      matchedTags: score.matchedTags,
+    };
+    if (!scoredBySlot.has(slot)) scoredBySlot.set(slot, []);
+    scoredBySlot.get(slot).push(entry);
+  }
+  for (const list of scoredBySlot.values()) {
+    list.sort((a, b) => b.matchScore - a.matchScore || a.product.price - b.product.price);
+  }
+
+  const outfitSlots = {};
+  const usedIds = new Set();
+  let runningTotal = 0;
+
+  // 1. Honor locked slots first
+  for (const slot of baseSlots) {
+    const lockedId = lockedSlots?.[slot];
+    if (!lockedId) continue;
+    const p = productsById.get(lockedId);
+    if (!p) continue;
+    const score = computeVibeScore(p, { blend: normalizedBlend, palette, feedbackAffinity });
+    outfitSlots[slot] = {
+      slot,
+      locked: true,
+      matchScore: score.matchScore,
+      reasons: score.reasons,
+      product: p,
+    };
+    usedIds.add(p.id);
+    runningTotal = roundMoney(runningTotal + Number(p.price));
+  }
+
+  // 2. Pick best vibe-matched item for each unlocked slot within fair budget slices
+  const remainingSlots = baseSlots.filter((s) => !outfitSlots[s]);
+  for (let i = 0; i < remainingSlots.length; i++) {
+    const slot = remainingSlots[i];
+    const pool = (scoredBySlot.get(slot) || []).filter(
+      (c) => !usedIds.has(c.product.id) && !excludedSet.has(c.product.id)
+    );
+    const fallbackPool = (scoredBySlot.get(slot) || []).filter((c) => !usedIds.has(c.product.id));
+    const candidates = pool.length ? pool : fallbackPool;
+    if (!candidates.length) continue;
+
+    const slotsLeftAfterThis = remainingSlots.length - i - 1;
+    const remainingBudget = roundMoney(safeBudget - runningTotal);
+    const minReserve = slotsLeftAfterThis * 18;
+    const maxForSlot = Math.max(25, remainingBudget - minReserve);
+
+    // Prefer highest-scoring item that fits within the remaining budget allocation
+    let pick = candidates.find((c) => Number(c.product.price) <= maxForSlot);
+    if (!pick) pick = candidates.find((c) => Number(c.product.price) <= remainingBudget);
+    if (!pick) {
+      // Fallback to cheapest among top-half matches so every slot is filled nicely
+      pick = [...candidates].sort((a, b) => a.product.price - b.product.price || b.matchScore - a.matchScore)[0];
+    }
+
+    outfitSlots[slot] = {
+      slot,
+      locked: false,
+      matchScore: pick.matchScore,
+      reasons: pick.reasons,
+      product: pick.product,
+    };
+    usedIds.add(pick.product.id);
+    runningTotal = roundMoney(runningTotal + Number(pick.product.price));
+  }
+
+  const orderedItems = baseSlots.map((slot) => outfitSlots[slot]).filter(Boolean);
+  const averageMatchScore = orderedItems.length
+    ? Math.round(orderedItems.reduce((sum, i) => sum + i.matchScore, 0) / orderedItems.length)
+    : 0;
+
+  return {
+    mode: safeMode,
+    includeOuterwear: Boolean(includeOuterwear),
+    slots: orderedItems,
+    budget: safeBudget,
+    total: roundMoney(runningTotal),
+    remaining: roundMoney(safeBudget - runningTotal),
+    isOverBudget: runningTotal > safeBudget,
+    averageMatchScore,
+    palette: getDominantPalette(orderedItems.map((i) => i.product)),
+    blendSummary: {
+      blend: normalizedBlend,
+      gradient: buildGradientFromBlend(normalizedBlend, aesthetics),
+    },
+  };
+}
 
 export function buildSmartCart({
   products = [],

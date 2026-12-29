@@ -19,8 +19,8 @@ export default function Footer() {
             <span className="font-accent text-xl font-extrabold text-vybly-ink">VYBLY</span>
           </Link>
           <p className="mt-3 max-w-md text-sm text-vybly-muted leading-relaxed">
-            Shop the feeling. Mix aesthetics, extract color palettes from your favorite moodboards,
-            and auto-curate a cohesive setup that stays effortlessly under budget.
+            Shop the feeling. Discover women&apos;s dresses, shoes, bags, and jewelry by vibe — then
+            assemble complete head-to-toe outfits tuned to your aesthetic and budget.
           </p>
           <div className="mt-4 inline-flex items-center gap-2 rounded-full bg-white/75 border border-violet-100 px-3 py-1 text-xs font-semibold text-vybly-muted">
             <span className="h-2 w-2 rounded-full bg-emerald-400" />
@@ -31,10 +31,10 @@ export default function Footer() {
         <div>
           <h4 className="text-sm font-bold text-vybly-ink">Discover</h4>
           <ul className="mt-3 space-y-2 text-sm text-vybly-muted">
-            <li><Link to="/explore" className="hover:text-vybly-ink transition">Explore Catalog</Link></li>
+            <li><Link to="/explore" className="hover:text-vybly-ink transition">Shop Dresses &amp; More</Link></li>
+            <li><Link to="/outfit" className="hover:text-vybly-ink transition">Whole Outfit Studio</Link></li>
             <li><Link to="/mixer" className="hover:text-vybly-ink transition">Vibe Mixer</Link></li>
             <li><Link to="/moodboards" className="hover:text-vybly-ink transition">Moodboard Studio</Link></li>
-            <li><Link to="/swipe" className="hover:text-vybly-ink transition">Swipe Discovery</Link></li>
           </ul>
         </div>
 

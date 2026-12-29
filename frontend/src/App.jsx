@@ -12,6 +12,7 @@ import SwipeDiscoveryPage from './pages/SwipeDiscoveryPage.jsx';
 import CollectionsPage from './pages/CollectionsPage.jsx';
 import CollectionDetailPage from './pages/CollectionDetailPage.jsx';
 import ProductDetailPage from './pages/ProductDetailPage.jsx';
+import OutfitBuilderPage from './pages/OutfitBuilderPage.jsx';
 import CartPage from './pages/CartPage.jsx';
 import ProfilePage from './pages/ProfilePage.jsx';
 
@@ -23,6 +24,7 @@ export default function App() {
         <Routes>
           <Route path="/" element={<HomePage />} />
           <Route path="/explore" element={<ExplorePage />} />
+          <Route path="/outfit" element={<OutfitBuilderPage />} />
           <Route path="/mixer" element={<VibeMixerPage />} />
           <Route path="/moodboards" element={<MoodboardsPage />} />
           <Route path="/swipe" element={<SwipeDiscoveryPage />} />

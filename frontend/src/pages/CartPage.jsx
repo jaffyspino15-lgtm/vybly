@@ -28,13 +28,13 @@ export default function CartPage() {
     showToast,
   } = useApp();
 
-  const [budget, setBudget] = useState(cart.budget || 120);
+  const [budget, setBudget] = useState(cart.budget || 240);
   const [building, setBuilding] = useState(false);
   const [previewCart, setPreviewCart] = useState(null);
 
   useEffect(() => {
     if (user) {
-      setBudget(cart.budget || user.preferred_budget || 120);
+      setBudget(cart.budget || user.preferred_budget || 240);
     }
   }, [user, cart.budget]);
 
@@ -252,8 +252,8 @@ export default function CartPage() {
               </div>
               <input
                 type="range"
-                min={40}
-                max={400}
+                min={80}
+                max={600}
                 step={10}
                 value={budget}
                 onChange={(e) => setBudget(Number(e.target.value))}

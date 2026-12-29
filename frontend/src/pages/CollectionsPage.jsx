@@ -95,7 +95,7 @@ export default function CollectionsPage() {
           </span>
           <h1 className="mt-2 text-3xl font-bold text-vybly-ink sm:text-4xl">Collections</h1>
           <p className="mt-1 text-sm text-vybly-muted">
-            Shop complete room narratives or curate your own aesthetic capsules.
+            Shop complete head-to-toe outfit edits or curate your own capsule wardrobe.
           </p>
         </div>
         <button

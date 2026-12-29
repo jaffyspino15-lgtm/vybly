@@ -15,9 +15,9 @@ function loadInitialBlend() {
     // ignore
   }
   return [
-    { slug: 'cozy', percentage: 50 },
-    { slug: 'futuristic', percentage: 30 },
-    { slug: 'minimalist', percentage: 20 },
+    { slug: 'soft-girl', percentage: 45 },
+    { slug: 'minimalist', percentage: 35 },
+    { slug: 'vintage', percentage: 20 },
   ];
 }
 

@@ -123,4 +123,14 @@ export const api = {
   },
   sendDiscoveryFeedback: (productId, action) =>
     apiRequest('/discovery/feedback', { method: 'POST', body: { productId, action } }),
+
+  // Whole Outfit Builder
+  buildOutfit: (payload) => apiRequest('/outfit/build', { method: 'POST', body: payload }),
+  getOutfitAlternatives: (slot, blend = [], currentId = '') => {
+    const qs = new URLSearchParams();
+    if (blend?.length) qs.set('blend', JSON.stringify(blend));
+    if (currentId) qs.set('currentId', currentId);
+    const query = qs.toString();
+    return apiRequest(`/outfit/alternatives/${encodeURIComponent(slot)}${query ? `?${query}` : ''}`);
+  },
 };

@@ -76,7 +76,7 @@ export default function ExplorePage() {
             Explore by feeling
           </h1>
           <p className="mt-1 text-sm text-vybly-muted">
-            {loading ? 'Tuning matches...' : `${products.length} tactile pieces matched to your taste`}
+            {loading ? 'Tuning matches...' : `${products.length} dresses, layers & accessories matched to your vibe`}
           </p>
         </div>
 
@@ -100,7 +100,7 @@ export default function ExplorePage() {
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search mushroom lamp, velvet mat, retro speaker..."
+              placeholder="Search satin dress, kitten heels, pearl necklace..."
               className="input-soft pl-10"
             />
           </div>

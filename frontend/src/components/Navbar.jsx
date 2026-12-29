@@ -8,6 +8,7 @@ import {
   Menu,
   Orbit,
   Palette,
+  Shirt,
   ShoppingBag,
   User,
   Wand2,
@@ -16,11 +17,12 @@ import {
 import { useApp } from '../context/AppContext.jsx';
 
 const NAV_ITEMS = [
-  { to: '/explore', label: 'Explore', icon: Compass },
-  { to: '/mixer', label: 'Vibe Mixer', icon: Wand2 },
-  { to: '/moodboards', label: 'Moodboards', icon: Palette },
+  { to: '/explore', label: 'Shop', icon: Compass },
+  { to: '/outfit', label: 'Outfit', icon: Shirt },
+  { to: '/mixer', label: 'Mixer', icon: Wand2 },
+  { to: '/moodboards', label: 'Boards', icon: Palette },
   { to: '/swipe', label: 'Swipe', icon: GalleryHorizontalEnd },
-  { to: '/collections', label: 'Collections', icon: Layers },
+  { to: '/collections', label: 'Edits', icon: Layers },
 ];
 
 export default function Navbar() {

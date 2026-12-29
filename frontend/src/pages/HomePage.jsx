@@ -7,6 +7,7 @@ import {
   GalleryHorizontalEnd,
   Layers,
   Palette,
+  Shirt,
   ShoppingBag,
   Wand2,
   Waves,
@@ -22,7 +23,7 @@ export default function HomePage() {
   const [featured, setFeatured] = useState([]);
   const [collections, setCollections] = useState([]);
   const [previewCart, setPreviewCart] = useState(null);
-  const [previewBudget, setPreviewBudget] = useState(120);
+  const [previewBudget, setPreviewBudget] = useState(240);
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -90,8 +91,8 @@ export default function HomePage() {
               transition={{ delay: 0.1 }}
               className="mt-4 max-w-xl text-base text-vybly-muted sm:text-lg leading-relaxed"
             >
-              Blend up to three aesthetics, pull palettes straight from your moodboards, and let
-              VYBLY assemble a cohesive desk, room, or fit under your exact budget.
+              Blend up to three aesthetics, pull palettes from your moodboards, and dress head-to-toe
+              in women&apos;s dresses, shoes, bags, and jewelry tailored to your vibe.
             </motion.p>
 
             <motion.div
@@ -100,13 +101,13 @@ export default function HomePage() {
               transition={{ delay: 0.16 }}
               className="mt-7 flex flex-wrap gap-3"
             >
-              <Link to="/mixer" className="btn-primary !px-6 !py-3">
-                <Wand2 className="h-4 w-4" />
-                Open Vibe Mixer
+              <Link to="/outfit" className="btn-primary !px-6 !py-3">
+                <Shirt className="h-4 w-4" />
+                Build a Whole Outfit
               </Link>
-              <Link to="/moodboards" className="btn-secondary !px-6 !py-3">
-                <Palette className="h-4 w-4 text-pink-500" />
-                Try Moodboard Studio
+              <Link to="/mixer" className="btn-secondary !px-6 !py-3">
+                <Wand2 className="h-4 w-4 text-violet-600" />
+                Open Vibe Mixer
               </Link>
             </motion.div>
 
@@ -147,13 +148,9 @@ export default function HomePage() {
             <div className="relative overflow-hidden rounded-4xl border border-white/80 bg-white/60 p-3 shadow-glow backdrop-blur-xl">
               <div className="relative aspect-[4/3] overflow-hidden rounded-3xl">
                 <img
-                  src="/images/pastel-desk-scene.png"
-                  alt="Pastel dream desk aesthetic"
+                  src="https://images.unsplash.com/photo-1566174053879-31528523f8ae?auto=format&fit=crop&w=900&q=80"
+                  alt="Champagne satin evening dress look"
                   className="h-full w-full object-cover"
-                  onError={(e) => {
-                    e.currentTarget.src =
-                      'https://images.unsplash.com/photo-1595225476474-87563907a212?auto=format&fit=crop&w=900&q=80';
-                  }}
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-vybly-ink/45 via-transparent to-transparent" />
                 <div className="absolute bottom-4 left-4 right-4 flex items-end justify-between text-white">
@@ -212,8 +209,8 @@ export default function HomePage() {
                   </div>
                   <input
                     type="range"
-                    min={40}
-                    max={250}
+                    min={80}
+                    max={450}
                     step={10}
                     value={previewBudget}
                     onChange={(e) => setPreviewBudget(Number(e.target.value))}
@@ -231,31 +228,31 @@ export default function HomePage() {
       <section className="mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {[
           {
+            to: '/outfit',
+            icon: Shirt,
+            title: 'Whole Outfit Studio',
+            desc: 'Pair dresses or tops & bottoms with shoes, bags & jewelry.',
+            tint: 'from-pink-100 to-violet-100',
+          },
+          {
             to: '/mixer',
             icon: Wand2,
             title: 'Vibe Mixer',
             desc: 'Blend up to 3 aesthetics with live percentage sliders.',
-            tint: 'from-violet-100 to-pink-100',
+            tint: 'from-violet-100 to-sky-100',
           },
           {
             to: '/moodboards',
             icon: Palette,
             title: 'Moodboard Studio',
-            desc: 'Upload inspiration photos and match exact hex palettes.',
-            tint: 'from-pink-100 to-amber-100',
+            desc: 'Upload inspiration looks and match exact hex palettes.',
+            tint: 'from-amber-100 to-pink-100',
           },
           {
             to: '/swipe',
             icon: GalleryHorizontalEnd,
             title: 'Swipe Discovery',
-            desc: 'Train your taste deck with love, skip, or more-like-this.',
-            tint: 'from-sky-100 to-violet-100',
-          },
-          {
-            to: '/cart',
-            icon: ShoppingBag,
-            title: 'Smart Vibe Cart',
-            desc: 'Lock favorites and auto-fill a cohesive set in budget.',
+            desc: 'Train your style deck with love, skip, or more-like-this.',
             tint: 'from-emerald-100 to-sky-100',
           },
         ].map(({ to, icon: Icon, title, desc, tint }) => (
@@ -315,7 +312,7 @@ export default function HomePage() {
               Editorial Sets
             </span>
             <h2 className="mt-2 text-2xl font-bold text-vybly-ink sm:text-3xl">
-              Curated mood collections
+              Curated outfit edits
             </h2>
           </div>
           <Link to="/collections" className="btn-secondary !py-2">

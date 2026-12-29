@@ -197,7 +197,7 @@ export default function MoodboardsPage() {
               rows={2}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              placeholder="Describe the feeling, light, or room..."
+              placeholder="Describe the occasion, fabric, or vibe..."
               className="input-soft resize-none"
             />
 
