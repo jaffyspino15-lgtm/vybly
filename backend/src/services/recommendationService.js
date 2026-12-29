@@ -1,0 +1,323 @@
+import { blendHexColors, paletteSimilarity } from '../utils/colorUtils.js';
+import { normalizeBlend, roundMoney } from '../utils/helpers.js';
+
+const AESTHETIC_LABELS = {
+  cozy: 'Cozy',
+  cyberpunk: 'Cyberpunk',
+  minimalist: 'Minimalist',
+  cottagecore: 'Cottagecore',
+  y2k: 'Y2K',
+  'dark-academia': 'Dark Academia',
+  'soft-girl': 'Soft Girl',
+  futuristic: 'Futuristic',
+  vintage: 'Vintage',
+  scandinavian: 'Scandinavian',
+};
+
+export function buildGradientFromBlend(blend, aesthetics = []) {
+  const normalized = normalizeBlend(blend);
+  if (!normalized.length) {
+    return 'linear-gradient(135deg, #E9D5FF 0%, #FBCFE8 50%, #BAE6FD 100%)';
+  }
+  const bySlug = new Map(aesthetics.map((a) => [a.slug, a]));
+  const colors = normalized
+    .map((entry) => bySlug.get(entry.slug)?.accent_hex)
+    .filter(Boolean);
+
+  if (colors.length === 1) {
+    const secondary = bySlug.get(normalized[0].slug)?.secondary_hex || '#FAF7FF';
+    return `linear-gradient(135deg, ${colors[0]} 0%, ${secondary} 100%)`;
+  }
+  if (colors.length === 2) {
+    return `linear-gradient(135deg, ${colors[0]} 0%, ${colors[1]} 100%)`;
+  }
+  return `linear-gradient(135deg, ${colors[0]} 0%, ${colors[1]} 50%, ${colors[2]} 100%)`;
+}
+
+export function extractPaletteFromBlend(blend, aesthetics = []) {
+  const normalized = normalizeBlend(blend);
+  const bySlug = new Map(aesthetics.map((a) => [a.slug, a]));
+  if (!normalized.length) return ['#C4B5FD', '#FBCFE8', '#BAE6FD'];
+
+  const swatches = [];
+  for (const entry of normalized) {
+    const aes = bySlug.get(entry.slug);
+    if (!aes) continue;
+    swatches.push(aes.accent_hex);
+    if (swatches.length < 4 && aes.secondary_hex) {
+      swatches.push(aes.secondary_hex);
+    }
+  }
+  return [...new Set(swatches)].slice(0, 4);
+}
+
+export function computeVibeScore(product, options = {}) {
+  const {
+    blend = [],
+    palette = [],
+    feedbackAffinity = {},
+    productFeedback = null,
+  } = options;
+
+  const normalizedBlend = normalizeBlend(blend);
+  const tags = product.tags || {};
+
+  let tagScore = 0.65;
+  const matchedTags = [];
+  const reasons = [];
+
+  if (normalizedBlend.length > 0) {
+    let weightedSum = 0;
+    let totalWeight = 0;
+    for (const item of normalizedBlend) {
+      const affinity = Number(tags[item.slug] || 0);
+      const w = item.percentage / 100;
+      weightedSum += affinity * w;
+      totalWeight += w;
+      if (affinity >= 0.6) {
+        matchedTags.push(item.slug);
+      }
+    }
+    tagScore = totalWeight > 0 ? weightedSum / totalWeight : 0;
+
+    if (matchedTags.length > 0) {
+      const topLabels = matchedTags
+        .slice(0, 2)
+        .map((s) => AESTHETIC_LABELS[s] || s)
+        .join(' × ');
+      reasons.push(`Matches ${topLabels}`);
+    }
+  } else if (product.is_featured) {
+    tagScore = 0.78;
+    reasons.push('Curator favorite');
+  }
+
+  let paletteScore = 0.6;
+  const hasPalette = Array.isArray(palette) && palette.length > 0;
+  if (hasPalette) {
+    paletteScore = paletteSimilarity(palette, product.palette || [product.primary_color]);
+    if (paletteScore >= 0.72) {
+      reasons.push('Harmonizes with your palette');
+    }
+  }
+
+  // Personalization boost from swipe feedback
+  let feedbackBoost = 0;
+  const affinityKeys = Object.keys(feedbackAffinity);
+  if (affinityKeys.length > 0) {
+    let boost = 0;
+    for (const [slug, val] of Object.entries(feedbackAffinity)) {
+      boost += (Number(tags[slug] || 0) * Number(val)) * 0.08;
+    }
+    feedbackBoost = Math.max(-0.14, Math.min(0.16, boost));
+    if (feedbackBoost > 0.06) {
+      reasons.push('Tuned to your likes');
+    }
+  }
+
+  if (productFeedback === 'love' || productFeedback === 'more_like_this') {
+    feedbackBoost += 0.08;
+  } else if (productFeedback === 'skip') {
+    feedbackBoost -= 0.25;
+  }
+
+  let combined;
+  if (normalizedBlend.length > 0 && hasPalette) {
+    combined = tagScore * 0.62 + paletteScore * 0.38 + feedbackBoost;
+  } else if (hasPalette) {
+    combined = paletteScore * 0.75 + tagScore * 0.25 + feedbackBoost;
+  } else {
+    combined = tagScore + feedbackBoost;
+  }
+
+  // Slight quality bump from ratings
+  const ratingBonus = ((Number(product.rating) || 4.7) - 4.5) * 0.08;
+  const matchScore = Math.max(12, Math.min(99, Math.round((combined + ratingBonus) * 100)));
+
+  if (!reasons.length && normalizedBlend.length > 0) {
+    reasons.push('Complementary contrast piece');
+  }
+
+  return {
+    matchScore,
+    matchedTags,
+    reasons: reasons.slice(0, 2),
+  };
+}
+
+export function buildFeedbackAffinity(feedbackRows = [], productsById = new Map()) {
+  const affinity = {};
+  for (const row of feedbackRows) {
+    const product = productsById.get(row.product_id);
+    if (!product || !product.tags) continue;
+    const delta =
+      row.action === 'more_like_this' ? 1.4 : row.action === 'love' ? 1.0 : -0.7;
+    for (const [slug, weight] of Object.entries(product.tags)) {
+      if (weight >= 0.5) {
+        affinity[slug] = (affinity[slug] || 0) + delta * weight;
+      }
+    }
+  }
+  // Normalize into [-1, 1]
+  const maxAbs = Math.max(1, ...Object.values(affinity).map((v) => Math.abs(v)));
+  const normalized = {};
+  for (const [slug, val] of Object.entries(affinity)) {
+    normalized[slug] = val / maxAbs;
+  }
+  return normalized;
+}
+
+export function getDominantPalette(products = []) {
+  if (!products.length) return ['#C4B5FD', '#FBCFE8', '#BAE6FD'];
+  const weighted = [];
+  const counts = new Map();
+  for (const p of products) {
+    const colors = Array.isArray(p.palette) && p.palette.length ? p.palette : [p.primary_color];
+    for (const hex of colors) {
+      if (!hex) continue;
+      const upper = hex.toUpperCase();
+      counts.set(upper, (counts.get(upper) || 0) + 1);
+      weighted.push({ hex: upper, weight: 1 });
+    }
+  }
+  const top = [...counts.entries()]
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 4)
+    .map(([hex]) => hex);
+  if (top.length < 3 && weighted.length) {
+    top.push(blendHexColors(weighted));
+  }
+  return [...new Set(top)].slice(0, 4);
+}
+
+const DEFAULT_SLOT_ORDER = ['lamp', 'mat', 'organizer', 'audio', 'accessory', 'fashion'];
+
+export function buildSmartCart({
+  products = [],
+  aesthetics = [],
+  budget = 100,
+  blend = [],
+  palette = [],
+  lockedItems = [],
+  preferredCategories = [],
+  feedbackAffinity = {},
+  excludeIds = [],
+}) {
+  const safeBudget = Math.max(10, Number(budget) || 100);
+  const normalizedBlend = normalizeBlend(blend);
+  const excludedSet = new Set(excludeIds);
+
+  const productsById = new Map(products.map((p) => [p.id, p]));
+  const selectedItems = [];
+  const usedProductIds = new Set();
+  const filledSlots = new Set();
+  let runningTotal = 0;
+
+  // 1. Always preserve locked items
+  for (const locked of lockedItems) {
+    const product = productsById.get(locked.product_id || locked.id);
+    if (!product) continue;
+    const quantity = Math.max(1, Number(locked.quantity) || 1);
+    const score = computeVibeScore(product, { blend: normalizedBlend, palette, feedbackAffinity });
+    selectedItems.push({
+      product_id: product.id,
+      quantity,
+      is_locked: true,
+      slot_type: locked.slot_type || product.slot_type || 'accessory',
+      matchScore: score.matchScore,
+      reasons: score.reasons,
+      product,
+    });
+    usedProductIds.add(product.id);
+    if (product.slot_type) filledSlots.add(product.slot_type);
+    runningTotal += Number(product.price) * quantity;
+  }
+
+  let remaining = roundMoney(safeBudget - runningTotal);
+
+  // Score all remaining candidate products
+  const candidates = products
+    .filter((p) => !usedProductIds.has(p.id) && !excludedSet.has(p.id) && p.in_stock !== false)
+    .map((p) => {
+      const score = computeVibeScore(p, { blend: normalizedBlend, palette, feedbackAffinity });
+      const categoryBonus =
+        preferredCategories.length > 0 && preferredCategories.includes(p.category_slug || p.category_id)
+          ? 6
+          : 0;
+      return {
+        product: p,
+        matchScore: score.matchScore,
+        effectiveScore: score.matchScore + categoryBonus,
+        reasons: score.reasons,
+      };
+    })
+    .sort((a, b) => b.effectiveScore - a.effectiveScore || a.product.price - b.product.price);
+
+  // 2. First pass: fill distinct lifestyle slots for a balanced setup
+  for (const slot of DEFAULT_SLOT_ORDER) {
+    if (filledSlots.has(slot)) continue;
+    if (remaining <= 0) break;
+
+    const match = candidates.find(
+      (c) =>
+        !usedProductIds.has(c.product.id) &&
+        c.product.slot_type === slot &&
+        Number(c.product.price) <= remaining
+    );
+
+    if (match) {
+      selectedItems.push({
+        product_id: match.product.id,
+        quantity: 1,
+        is_locked: false,
+        slot_type: slot,
+        matchScore: match.matchScore,
+        reasons: match.reasons,
+        product: match.product,
+      });
+      usedProductIds.add(match.product.id);
+      filledSlots.add(slot);
+      runningTotal = roundMoney(runningTotal + Number(match.product.price));
+      remaining = roundMoney(safeBudget - runningTotal);
+    }
+  }
+
+  // 3. Second pass: if plenty of budget remains, add top-scoring bonus pieces up to 6 items
+  for (const c of candidates) {
+    if (selectedItems.length >= 6) break;
+    if (remaining < 10) break;
+    if (usedProductIds.has(c.product.id)) continue;
+    if (Number(c.product.price) <= remaining) {
+      selectedItems.push({
+        product_id: c.product.id,
+        quantity: 1,
+        is_locked: false,
+        slot_type: c.product.slot_type || 'accessory',
+        matchScore: c.matchScore,
+        reasons: c.reasons,
+        product: c.product,
+      });
+      usedProductIds.add(c.product.id);
+      runningTotal = roundMoney(runningTotal + Number(c.product.price));
+      remaining = roundMoney(safeBudget - runningTotal);
+    }
+  }
+
+  const averageMatchScore = selectedItems.length
+    ? Math.round(selectedItems.reduce((sum, i) => sum + i.matchScore, 0) / selectedItems.length)
+    : 0;
+
+  return {
+    items: selectedItems,
+    budget: safeBudget,
+    total: roundMoney(runningTotal),
+    remaining: roundMoney(safeBudget - runningTotal),
+    isOverBudget: runningTotal > safeBudget,
+    averageMatchScore,
+    palette: getDominantPalette(selectedItems.map((i) => i.product)),
+    blendSummary: {
+      blend: normalizedBlend,
+      gradient: buildGradientFromBlend(normalizedBlend, aesthetics),
+    },
+  };
+}

@@ -1,0 +1,133 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+    background-color: #faf7ff;
+    color: #1e1b2e;
+  }
+
+  body {
+    min-height: 100vh;
+    overflow-x: hidden;
+    background-image:
+      radial-gradient(at 8% 12%, rgba(233, 213, 255, 0.55) 0px, transparent 48%),
+      radial-gradient(at 92% 8%, rgba(251, 207, 232, 0.48) 0px, transparent 44%),
+      radial-gradient(at 82% 88%, rgba(186, 230, 253, 0.42) 0px, transparent 46%),
+      radial-gradient(at 15% 84%, rgba(167, 243, 208, 0.36) 0px, transparent 42%);
+    background-attachment: fixed;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: 'Space Grotesk', 'Plus Jakarta Sans', system-ui, sans-serif;
+    letter-spacing: -0.02em;
+  }
+}
+
+@layer components {
+  .glass-panel {
+    @apply bg-white/70 backdrop-blur-xl border border-white/80 shadow-glass;
+  }
+
+  .glass-card {
+    @apply bg-white/75 backdrop-blur-lg border border-white/80 shadow-card transition-all duration-300;
+  }
+
+  .glass-card:hover {
+    @apply bg-white/90 shadow-glass -translate-y-0.5;
+  }
+
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold text-white transition-all duration-200 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed;
+    background: linear-gradient(135deg, #7c3aed 0%, #c084fc 55%, #f472b6 100%);
+    box-shadow: 0 10px 24px -8px rgba(124, 58, 237, 0.45);
+  }
+
+  .btn-primary:hover:not(:disabled) {
+    filter: brightness(1.06);
+    transform: translateY(-1px);
+    box-shadow: 0 14px 28px -8px rgba(124, 58, 237, 0.55);
+  }
+
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold text-vybly-ink bg-white/80 hover:bg-white border border-violet-200/80 shadow-sm backdrop-blur-md transition-all duration-200 active:scale-95;
+  }
+
+  .btn-ghost {
+    @apply inline-flex items-center justify-center gap-2 rounded-full px-3.5 py-2 text-sm font-medium text-vybly-muted hover:text-vybly-ink hover:bg-white/70 transition-all duration-200;
+  }
+
+  .input-soft {
+    @apply w-full rounded-2xl bg-white/80 border border-violet-200/70 px-4 py-2.5 text-sm text-vybly-ink placeholder:text-vybly-muted/70 focus:outline-none focus:ring-2 focus:ring-violet-300 focus:border-violet-300 transition;
+  }
+
+  .chip-soft {
+    @apply inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold bg-white/80 border border-violet-100 text-vybly-ink;
+  }
+
+  .text-gradient {
+    background: linear-gradient(135deg, #6d28d9 0%, #a855f7 45%, #ec4899 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+}
+
+/* Soft pastel scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(196, 181, 253, 0.7);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(168, 85, 247, 0.7);
+}
+
+/* Styled range sliders */
+input[type='range'].vibe-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 8px;
+  border-radius: 9999px;
+  background: rgba(233, 213, 255, 0.9);
+  outline: none;
+}
+
+input[type='range'].vibe-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 9999px;
+  background: linear-gradient(135deg, #7c3aed, #ec4899);
+  border: 3px solid #ffffff;
+  box-shadow: 0 4px 12px rgba(124, 58, 237, 0.35);
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+
+input[type='range'].vibe-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.12);
+}
+
+input[type='range'].vibe-slider::-moz-range-thumb {
+  width: 20px;
+  height: 20px;
+  border-radius: 9999px;
+  background: linear-gradient(135deg, #7c3aed, #ec4899);
+  border: 3px solid #ffffff;
+  box-shadow: 0 4px 12px rgba(124, 58, 237, 0.35);
+  cursor: pointer;
+}

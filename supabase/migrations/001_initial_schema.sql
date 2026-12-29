@@ -18,6 +18,7 @@ create extension if not exists "pgcrypto";
 create or replace function public.handle_updated_at()
 returns trigger
 language plpgsql
+set search_path = ''
 as $$
 begin
   new.updated_at = now();
@@ -49,7 +50,7 @@ create or replace function public.handle_new_user()
 returns trigger
 language plpgsql
 security definer
-set search_path = public
+set search_path = ''
 as $$
 begin
   insert into public.profiles (id, email, display_name)
@@ -291,77 +292,97 @@ create policy "Public read product_aesthetic_tags" on public.product_aesthetic_t
 
 -- Collections: public read for curated, owner full access for personal collections
 create policy "Read curated or own collections" on public.collections
-  for select using (is_curated = true or auth.uid() = owner_id);
+  for select using (is_curated = true or (select auth.uid()) = owner_id);
 
 create policy "Insert own collections" on public.collections
-  for insert with check (auth.uid() = owner_id and is_curated = false);
+  for insert to authenticated
+  with check ((select auth.uid()) = owner_id and is_curated = false);
 
 create policy "Update own collections" on public.collections
-  for update using (auth.uid() = owner_id and is_curated = false);
+  for update to authenticated
+  using ((select auth.uid()) = owner_id and is_curated = false)
+  with check ((select auth.uid()) = owner_id and is_curated = false);
 
 create policy "Delete own collections" on public.collections
-  for delete using (auth.uid() = owner_id and is_curated = false);
+  for delete to authenticated
+  using ((select auth.uid()) = owner_id and is_curated = false);
 
 create policy "Read collection_products for visible collections" on public.collection_products
   for select using (
     exists (
       select 1 from public.collections c
-      where c.id = collection_id and (c.is_curated = true or c.owner_id = auth.uid())
+      where c.id = collection_id and (c.is_curated = true or c.owner_id = (select auth.uid()))
     )
   );
 
 create policy "Manage own collection_products" on public.collection_products
-  for all using (
+  for all to authenticated using (
     exists (
       select 1 from public.collections c
-      where c.id = collection_id and c.owner_id = auth.uid() and c.is_curated = false
+      where c.id = collection_id and c.owner_id = (select auth.uid()) and c.is_curated = false
     )
   ) with check (
     exists (
       select 1 from public.collections c
-      where c.id = collection_id and c.owner_id = auth.uid() and c.is_curated = false
+      where c.id = collection_id and c.owner_id = (select auth.uid()) and c.is_curated = false
     )
   );
 
 -- Profiles: own row only
 create policy "Read own profile" on public.profiles
-  for select using (auth.uid() = id);
+  for select to authenticated
+  using ((select auth.uid()) = id);
 create policy "Update own profile" on public.profiles
-  for update using (auth.uid() = id);
+  for update to authenticated
+  using ((select auth.uid()) = id)
+  with check ((select auth.uid()) = id);
 create policy "Insert own profile" on public.profiles
-  for insert with check (auth.uid() = id);
+  for insert to authenticated
+  with check ((select auth.uid()) = id);
 
 -- Favorites: own rows only
 create policy "Manage own favorites" on public.favorites
-  for all using (auth.uid() = user_id) with check (auth.uid() = user_id);
+  for all to authenticated
+  using ((select auth.uid()) = user_id)
+  with check ((select auth.uid()) = user_id);
 
 -- Carts: own row only
 create policy "Manage own cart" on public.carts
-  for all using (auth.uid() = user_id) with check (auth.uid() = user_id);
+  for all to authenticated
+  using ((select auth.uid()) = user_id)
+  with check ((select auth.uid()) = user_id);
 
 -- Cart items: own cart only
 create policy "Manage own cart items" on public.cart_items
-  for all using (
-    exists (select 1 from public.carts c where c.id = cart_id and c.user_id = auth.uid())
+  for all to authenticated using (
+    exists (select 1 from public.carts c where c.id = cart_id and c.user_id = (select auth.uid()))
   ) with check (
-    exists (select 1 from public.carts c where c.id = cart_id and c.user_id = auth.uid())
+    exists (select 1 from public.carts c where c.id = cart_id and c.user_id = (select auth.uid()))
   );
 
 -- Vibe blends: own rows only
 create policy "Manage own vibe blends" on public.vibe_blends
-  for all using (auth.uid() = user_id) with check (auth.uid() = user_id);
+  for all to authenticated
+  using ((select auth.uid()) = user_id)
+  with check ((select auth.uid()) = user_id);
 
 -- Moodboards: own rows only
 create policy "Manage own moodboards" on public.moodboards
-  for all using (auth.uid() = user_id) with check (auth.uid() = user_id);
+  for all to authenticated
+  using ((select auth.uid()) = user_id)
+  with check ((select auth.uid()) = user_id);
 
 -- Saved collections: own rows only
 create policy "Manage own saved collections" on public.saved_collections
-  for all using (auth.uid() = user_id) with check (auth.uid() = user_id);
+  for all to authenticated
+  using ((select auth.uid()) = user_id)
+  with check ((select auth.uid()) = user_id);
 
 -- Discovery feedback: own rows only
 create policy "Manage own discovery feedback" on public.discovery_feedback
-  for all using (auth.uid() = user_id) with check (auth.uid() = user_id);
+  for all to authenticated
+  using ((select auth.uid()) = user_id)
+  with check ((select auth.uid()) = user_id);
 
 -- ============================================================================
 -- Supabase Storage Bucket for Moodboard Uploads
@@ -382,8 +403,8 @@ create policy "Public view moodboard images" on storage.objects
 
 create policy "Authenticated users upload own moodboard images" on storage.objects
   for insert to authenticated
-  with check (bucket_id = 'moodboards' and (storage.foldername(name))[1] = auth.uid()::text);
+  with check (bucket_id = 'moodboards' and (storage.foldername(name))[1] = (select auth.uid())::text);
 
 create policy "Authenticated users delete own moodboard images" on storage.objects
   for delete to authenticated
-  using (bucket_id = 'moodboards' and (storage.foldername(name))[1] = auth.uid()::text);
+  using (bucket_id = 'moodboards' and (storage.foldername(name))[1] = (select auth.uid())::text);
