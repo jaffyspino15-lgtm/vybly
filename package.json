@@ -1,0 +1,13 @@
+{
+  "name": "vybly",
+  "private": true,
+  "version": "1.0.0",
+  "description": "VYBLY — Shop the feeling. AI-inspired mood-based shopping platform.",
+  "scripts": {
+    "install:all": "npm --prefix backend install && npm --prefix frontend install",
+    "dev:backend": "npm --prefix backend run dev",
+    "dev:frontend": "npm --prefix frontend run dev",
+    "build": "npm --prefix frontend run build",
+    "start:backend": "npm --prefix backend start"
+  }
+}
