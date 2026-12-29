@@ -6,7 +6,6 @@ import {
   Heart,
   Layers,
   Menu,
-  Orbit,
   Palette,
   Shirt,
   ShoppingBag,
@@ -15,6 +14,7 @@ import {
   X,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext.jsx';
+import VyblyLogo from './VyblyLogo.jsx';
 
 const NAV_ITEMS = [
   { to: '/explore', label: 'Shop', icon: Compass },
@@ -36,10 +36,9 @@ export default function Navbar() {
         {/* Brand */}
         <Link to="/" className="flex items-center gap-2.5 group">
           <div
-            className="flex h-9 w-9 items-center justify-center rounded-2xl shadow-md transition-transform duration-300 group-hover:rotate-6 group-hover:scale-105"
-            style={{ background: activeGradient }}
+            className="flex h-10 w-10 items-center justify-center rounded-2xl border border-[#e7d9e9] bg-[#f4ebf5] shadow-sm transition-transform duration-300 group-hover:scale-105"
           >
-            <Orbit className="h-4.5 w-4.5 text-vybly-ink" />
+            <VyblyLogo className="h-6 w-6 text-[#5d476e]" />
           </div>
           <div className="flex flex-col leading-none">
             <span className="font-accent text-lg font-extrabold tracking-tight text-vybly-ink">
@@ -94,7 +93,7 @@ export default function Navbar() {
           >
             <ShoppingBag className="h-4 w-4 text-violet-600" />
             <span className="hidden sm:inline">Cart</span>
-            <span className="flex h-5 min-w-[20px] items-center justify-center rounded-full bg-gradient-to-r from-violet-600 to-pink-500 px-1.5 text-[11px] font-bold text-white">
+            <span className="flex h-5 min-w-[20px] items-center justify-center rounded-full bg-[#6b537e] px-1.5 text-[11px] font-bold text-white">
               {cart.itemCount || 0}
             </span>
           </Link>

@@ -13,7 +13,7 @@ export default function ExplorePage() {
   const [search, setSearch] = useState(searchParams.get('search') || '');
   const [category, setCategory] = useState(searchParams.get('category') || 'all');
   const [aesthetic, setAesthetic] = useState(searchParams.get('aesthetic') || 'all');
-  const [maxPrice, setMaxPrice] = useState(Number(searchParams.get('maxPrice')) || 120);
+  const [maxPrice, setMaxPrice] = useState(Number(searchParams.get('maxPrice')) || 6000);
   const [sort, setSort] = useState(searchParams.get('sort') || 'match');
   const [useActiveBlend, setUseActiveBlend] = useState(true);
   const [products, setProducts] = useState([]);
@@ -28,7 +28,7 @@ export default function ExplorePage() {
           search: search.trim() || undefined,
           category: category !== 'all' ? category : undefined,
           aesthetic: aesthetic !== 'all' ? aesthetic : undefined,
-          maxPrice: maxPrice < 120 ? maxPrice : undefined,
+          maxPrice: maxPrice < 6000 ? maxPrice : undefined,
           sort,
           blend: useActiveBlend && aesthetic === 'all' ? activeBlend : undefined,
         });
@@ -45,7 +45,7 @@ export default function ExplorePage() {
     if (search.trim()) nextParams.set('search', search.trim());
     if (category !== 'all') nextParams.set('category', category);
     if (aesthetic !== 'all') nextParams.set('aesthetic', aesthetic);
-    if (maxPrice < 120) nextParams.set('maxPrice', String(maxPrice));
+    if (maxPrice < 6000) nextParams.set('maxPrice', String(maxPrice));
     if (sort !== 'match') nextParams.set('sort', sort);
     setSearchParams(nextParams, { replace: true });
 
@@ -59,7 +59,7 @@ export default function ExplorePage() {
     setSearch('');
     setCategory('all');
     setAesthetic('all');
-    setMaxPrice(120);
+    setMaxPrice(6000);
     setSort('match');
     setUseActiveBlend(true);
   };
@@ -125,13 +125,13 @@ export default function ExplorePage() {
             <div className="flex-1">
               <div className="flex justify-between text-[11px] font-bold text-vybly-muted">
                 <span>Max price</span>
-                <span className="text-vybly-ink">{maxPrice >= 120 ? 'Any' : `$${maxPrice}`}</span>
+                <span className="text-vybly-ink">{maxPrice >= 6000 ? 'Any' : `₹${maxPrice.toLocaleString('en-IN')}`}</span>
               </div>
               <input
                 type="range"
-                min={15}
-                max={120}
-                step={5}
+                min={800}
+                max={6000}
+                step={200}
                 value={maxPrice}
                 onChange={(e) => setMaxPrice(Number(e.target.value))}
                 className="vibe-slider mt-1 w-full"
@@ -191,7 +191,7 @@ export default function ExplorePage() {
               {aes.name}
             </button>
           ))}
-          {(search || category !== 'all' || aesthetic !== 'all' || maxPrice < 120) && (
+          {(search || category !== 'all' || aesthetic !== 'all' || maxPrice < 6000) && (
             <button
               onClick={clearFilters}
               className="ml-auto inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-bold text-rose-600 hover:bg-rose-50"

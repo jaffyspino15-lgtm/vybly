@@ -35,7 +35,7 @@ router.post('/build', optionalAuth, async (req, res, next) => {
       products: enrichedProducts,
       aesthetics,
       mode: body.mode === 'separates' ? 'separates' : 'dress',
-      budget: body.budget ?? 260,
+      budget: body.budget ?? 12000,
       blend,
       palette: Array.isArray(body.palette) ? body.palette : [],
       lockedSlots: body.lockedSlots && typeof body.lockedSlots === 'object' ? body.lockedSlots : {},

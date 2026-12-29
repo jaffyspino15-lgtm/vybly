@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Lock, Mail, Orbit, User, UserCheck, X } from 'lucide-react';
+import { Lock, Mail, User, UserCheck, X } from 'lucide-react';
 import { useApp } from '../context/AppContext.jsx';
+import VyblyLogo from './VyblyLogo.jsx';
 
 export default function AuthModal() {
   const { authModalOpen, setAuthModalOpen, login, signup, loginDemo, mode, activeGradient } = useApp();
@@ -68,11 +69,8 @@ export default function AuthModal() {
             </button>
 
             <div className="mb-6 text-center">
-              <div
-                className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl shadow-md"
-                style={{ background: activeGradient }}
-              >
-                <Orbit className="h-5 w-5 text-vybly-ink" />
+              <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl border border-[#e7d9e9] bg-[#f4ebf5] shadow-sm">
+                <VyblyLogo className="h-7 w-7 text-[#5d476e]" />
               </div>
               <h2 className="text-2xl font-bold text-vybly-ink">
                 {tab === 'login' ? 'Welcome back' : 'Create your vibe space'}
@@ -115,7 +113,7 @@ export default function AuthModal() {
                   type="button"
                   onClick={handleDemo}
                   disabled={submitting}
-                  className="w-full rounded-2xl border border-violet-200 bg-gradient-to-r from-violet-50 via-pink-50 to-sky-50 px-4 py-3 text-sm font-bold text-vybly-ink hover:shadow-md transition flex items-center justify-center gap-2"
+                  className="w-full rounded-2xl border border-[#e4d7e6] bg-[#f7f1f7] px-4 py-3 text-sm font-bold text-[#332740] hover:bg-[#f0e6f1] transition flex items-center justify-center gap-2"
                 >
                   <UserCheck className="h-4 w-4 text-violet-600" />
                   Try Demo Account (Aria Vibe)

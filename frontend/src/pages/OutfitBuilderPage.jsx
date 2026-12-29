@@ -22,14 +22,14 @@ import { formatPrice } from '../lib/color.js';
 import AestheticIcon from '../components/AestheticIcon.jsx';
 
 const SLOT_META = {
-  dress: { label: 'Dress', icon: Shirt, accent: 'from-pink-100 to-violet-100' },
-  top: { label: 'Top', icon: Layers, accent: 'from-violet-100 to-sky-100' },
-  bottom: { label: 'Bottom', icon: Scissors, accent: 'from-amber-100 to-pink-100' },
-  outerwear: { label: 'Layer / Coat', icon: Layers, accent: 'from-slate-100 to-amber-100' },
-  shoes: { label: 'Shoes', icon: Footprints, accent: 'from-rose-100 to-amber-100' },
-  bag: { label: 'Bag', icon: ShoppingBag, accent: 'from-violet-100 to-pink-100' },
-  jewelry: { label: 'Jewelry', icon: Gem, accent: 'from-amber-100 to-yellow-100' },
-  accessory: { label: 'Accessory', icon: Glasses, accent: 'from-sky-100 to-emerald-100' },
+  dress: { label: 'Dress', icon: Shirt, accent: 'bg-[#f6eaf0]' },
+  top: { label: 'Top', icon: Layers, accent: 'bg-[#efeaf5]' },
+  bottom: { label: 'Bottom', icon: Scissors, accent: 'bg-[#f4ece6]' },
+  outerwear: { label: 'Layer / Coat', icon: Layers, accent: 'bg-[#eeeff2]' },
+  shoes: { label: 'Shoes', icon: Footprints, accent: 'bg-[#f6ebed]' },
+  bag: { label: 'Bag', icon: ShoppingBag, accent: 'bg-[#f0ebf5]' },
+  jewelry: { label: 'Jewelry', icon: Gem, accent: 'bg-[#f6f1e4]' },
+  accessory: { label: 'Accessory', icon: Glasses, accent: 'bg-[#eaf2f3]' },
 };
 
 export default function OutfitBuilderPage() {
@@ -45,7 +45,7 @@ export default function OutfitBuilderPage() {
 
   const [mode, setMode] = useState('dress'); // 'dress' | 'separates'
   const [includeOuterwear, setIncludeOuterwear] = useState(false);
-  const [budget, setBudget] = useState(240);
+  const [budget, setBudget] = useState(12000);
   const [lockedSlots, setLockedSlots] = useState({});
   const [excludeIds, setExcludeIds] = useState([]);
   const [outfit, setOutfit] = useState(null);
@@ -305,7 +305,7 @@ export default function OutfitBuilderPage() {
 
                       {/* Slot label pill */}
                       <div
-                        className={`absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r ${meta.accent} px-2.5 py-1 text-[11px] font-bold text-vybly-ink shadow-sm backdrop-blur-md`}
+                        className={`absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full ${meta.accent} border border-white/80 px-2.5 py-1 text-[11px] font-bold text-[#332740] shadow-sm`}
                       >
                         <Icon className="h-3.5 w-3.5" />
                         {meta.label}
@@ -410,9 +410,9 @@ export default function OutfitBuilderPage() {
               </div>
               <input
                 type="range"
-                min={120}
-                max={550}
-                step={10}
+                min={4000}
+                max={30000}
+                step={500}
                 value={budget}
                 onChange={(e) => setBudget(Number(e.target.value))}
                 onMouseUp={(e) => fetchOutfit({ budget: Number(e.target.value) })}
@@ -423,8 +423,8 @@ export default function OutfitBuilderPage() {
                 <div
                   className={`h-full rounded-full transition-all ${
                     outfit?.isOverBudget
-                      ? 'bg-gradient-to-r from-rose-400 to-pink-500'
-                      : 'bg-gradient-to-r from-violet-500 via-pink-400 to-emerald-400'
+                      ? 'bg-[#c96e7d]'
+                      : 'bg-[#7d6a91]'
                   }`}
                   style={{ width: `${pct}%` }}
                 />

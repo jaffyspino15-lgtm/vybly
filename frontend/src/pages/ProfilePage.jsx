@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { Heart, LogOut, Palette, Play, Save, User, Wand2 } from 'lucide-react';
+import { Heart, LogOut, PackageCheck, Palette, Play, Save, User, Wand2 } from 'lucide-react';
 import { useApp } from '../context/AppContext.jsx';
 import { api } from '../lib/api.js';
+import { formatPrice } from '../lib/color.js';
 import ProductCard from '../components/ProductCard.jsx';
 
 export default function ProfilePage() {
@@ -21,22 +22,24 @@ export default function ProfilePage() {
   const [favorites, setFavorites] = useState([]);
   const [blends, setBlends] = useState([]);
   const [moodboards, setMoodboards] = useState([]);
+  const [orders, setOrders] = useState([]);
   const [displayName, setDisplayName] = useState('');
   const [bio, setBio] = useState('');
-  const [preferredBudget, setPreferredBudget] = useState(120);
+  const [preferredBudget, setPreferredBudget] = useState(12000);
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
     if (!user) return;
     setDisplayName(user.display_name || '');
     setBio(user.bio || '');
-    setPreferredBudget(user.preferred_budget || 120);
+    setPreferredBudget(user.preferred_budget || 12000);
 
-    Promise.all([api.getFavorites(), api.getVibeBlends(), api.getMoodboards()])
-      .then(([favRes, blendRes, mbRes]) => {
+    Promise.all([api.getFavorites(), api.getVibeBlends(), api.getMoodboards(), api.getOrders()])
+      .then(([favRes, blendRes, mbRes, ordRes]) => {
         setFavorites(favRes.favorites || []);
         setBlends(blendRes.blends || []);
         setMoodboards(mbRes.moodboards || []);
+        setOrders(ordRes.orders || []);
       })
       .catch(() => {});
   }, [user]);
@@ -106,6 +109,7 @@ export default function ProfilePage() {
       <div className="mt-6 flex flex-wrap gap-2">
         {[
           { key: 'favorites', label: `Favorites (${favorites.length})`, icon: Heart },
+          { key: 'orders', label: `Orders (${orders.length})`, icon: PackageCheck },
           { key: 'blends', label: `Vibe Blends (${blends.length})`, icon: Wand2 },
           { key: 'moodboards', label: `Moodboards (${moodboards.length})`, icon: Palette },
           { key: 'settings', label: 'Settings', icon: User },
@@ -138,6 +142,50 @@ export default function ProfilePage() {
             <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
               {favorites.map((p) => (
                 <ProductCard key={p.id} product={p} />
+              ))}
+            </div>
+          ))}
+
+        {tab === 'orders' &&
+          (orders.length === 0 ? (
+            <div className="rounded-3xl glass-panel p-10 text-center">
+              <PackageCheck className="mx-auto h-9 w-9 text-[#8c739e]" />
+              <p className="mt-2 text-sm font-semibold text-[#261f30]">No orders placed yet</p>
+              <Link to="/outfit" className="btn-primary mt-4">
+                Build an Outfit
+              </Link>
+            </div>
+          ) : (
+            <div className="space-y-4">
+              {orders.map((ord) => (
+                <div key={ord.id} className="rounded-3xl glass-panel p-5 space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <span className="text-sm font-extrabold text-[#261f30]">{ord.order_number}</span>
+                      <span className="ml-2 text-xs text-[#6f627d]">
+                        {new Date(ord.created_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
+                      </span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <span className="chip-soft uppercase">{ord.status}</span>
+                      <span className="text-base font-extrabold text-[#261f30]">{formatPrice(ord.total)}</span>
+                    </div>
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    {(ord.items || []).map((it) => (
+                      <div key={it.id} className="flex items-center gap-2 rounded-2xl bg-[#f8f3f8] p-2 pr-3 border border-[#ebe0ed]">
+                        <img src={it.product_image} alt={it.product_name} className="h-10 w-10 rounded-lg object-cover" />
+                        <div className="text-xs">
+                          <div className="font-bold text-[#261f30]">{it.product_name}</div>
+                          <div className="text-[#6f627d]">Qty {it.quantity} · {formatPrice(it.unit_price)}</div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                  <div className="text-xs text-[#6f627d]">
+                    Deliver to: {ord.shipping_address}, {ord.shipping_city}, {ord.shipping_state} – {ord.shipping_pincode} · Est. {ord.estimated_delivery}
+                  </div>
+                </div>
               ))}
             </div>
           ))}
@@ -216,12 +264,13 @@ export default function ProfilePage() {
             </div>
             <div>
               <label className="text-xs font-bold uppercase tracking-wider text-vybly-muted">
-                Preferred Budget ($)
+                Preferred Budget (₹)
               </label>
               <input
                 type="number"
-                min={20}
-                max={2000}
+                min={1000}
+                max={200000}
+                step={500}
                 value={preferredBudget}
                 onChange={(e) => setPreferredBudget(e.target.value)}
                 className="input-soft mt-1"

@@ -133,4 +133,10 @@ export const api = {
     const query = qs.toString();
     return apiRequest(`/outfit/alternatives/${encodeURIComponent(slot)}${query ? `?${query}` : ''}`);
   },
+
+  // Orders & Checkout
+  previewOrderTotals: () => apiRequest('/orders/preview-totals'),
+  checkout: (payload) => apiRequest('/orders/checkout', { method: 'POST', body: payload }),
+  getOrders: () => apiRequest('/orders'),
+  getOrder: (id) => apiRequest(`/orders/${encodeURIComponent(id)}`),
 };

@@ -14,6 +14,7 @@ import CollectionDetailPage from './pages/CollectionDetailPage.jsx';
 import ProductDetailPage from './pages/ProductDetailPage.jsx';
 import OutfitBuilderPage from './pages/OutfitBuilderPage.jsx';
 import CartPage from './pages/CartPage.jsx';
+import CheckoutPage from './pages/CheckoutPage.jsx';
 import ProfilePage from './pages/ProfilePage.jsx';
 
 export default function App() {
@@ -32,6 +33,7 @@ export default function App() {
           <Route path="/collections/:slug" element={<CollectionDetailPage />} />
           <Route path="/products/:slug" element={<ProductDetailPage />} />
           <Route path="/cart" element={<CartPage />} />
+          <Route path="/checkout" element={<CheckoutPage />} />
           <Route path="/profile" element={<ProfilePage />} />
         </Routes>
       </main>

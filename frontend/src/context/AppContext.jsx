@@ -29,7 +29,7 @@ export function AppProvider({ children }) {
   const [moodboardGallery, setMoodboardGallery] = useState([]);
 
   const [user, setUser] = useState(null);
-  const [cart, setCart] = useState({ items: [], budget: 100, total: 0, remaining: 100, itemCount: 0, averageMatchScore: 0, palette: [] });
+  const [cart, setCart] = useState({ items: [], budget: 12000, total: 0, remaining: 12000, itemCount: 0, averageMatchScore: 0, palette: [] });
   const [favoriteIds, setFavoriteIds] = useState(new Set());
   const [activeBlend, setActiveBlendState] = useState(loadInitialBlend);
   const [authModalOpen, setAuthModalOpen] = useState(false);
@@ -45,7 +45,7 @@ export function AppProvider({ children }) {
 
   const refreshCart = useCallback(async () => {
     if (!getStoredToken()) {
-      setCart({ items: [], budget: 100, total: 0, remaining: 100, itemCount: 0, averageMatchScore: 0, palette: [] });
+      setCart({ items: [], budget: 12000, total: 0, remaining: 12000, itemCount: 0, averageMatchScore: 0, palette: [] });
       return null;
     }
     try {
@@ -177,7 +177,7 @@ export function AppProvider({ children }) {
     setStoredToken('');
     setUser(null);
     setFavoriteIds(new Set());
-    setCart({ items: [], budget: 100, total: 0, remaining: 100, itemCount: 0, averageMatchScore: 0, palette: [] });
+    setCart({ items: [], budget: 12000, total: 0, remaining: 12000, itemCount: 0, averageMatchScore: 0, palette: [] });
     showToast('Signed out gracefully', 'info');
   }, [showToast]);
 

@@ -80,17 +80,22 @@ export function normalizeBlendClient(blend = []) {
 
 export function blendGradient(blend = [], aesthetics = []) {
   if (!blend.length) {
-    return 'linear-gradient(135deg, #E9D5FF 0%, #FBCFE8 50%, #BAE6FD 100%)';
+    return 'linear-gradient(135deg, #F5EDF4 0%, #EBE4F1 100%)';
   }
   const map = new Map(aesthetics.map((a) => [a.slug, a]));
   const colors = blend.map((b) => map.get(b.slug)?.accent_hex).filter(Boolean);
   if (colors.length === 1) {
-    return `linear-gradient(135deg, ${colors[0]} 0%, ${map.get(blend[0].slug)?.secondary_hex || '#FAF7FF'} 100%)`;
+    return `linear-gradient(135deg, ${colors[0]} 0%, ${map.get(blend[0].slug)?.secondary_hex || '#FAF6FA'} 100%)`;
   }
-  if (colors.length === 2) return `linear-gradient(135deg, ${colors[0]} 0%, ${colors[1]} 100%)`;
-  return `linear-gradient(135deg, ${colors[0]} 0%, ${colors[1]} 50%, ${colors[2]} 100%)`;
+  return `linear-gradient(135deg, ${colors[0]} 0%, ${colors[1] || colors[0]} 100%)`;
 }
 
+const INR_FORMATTER = new Intl.NumberFormat('en-IN', {
+  style: 'currency',
+  currency: 'INR',
+  maximumFractionDigits: 0,
+});
+
 export function formatPrice(amount) {
-  return `$${Number(amount || 0).toFixed(0)}`;
+  return INR_FORMATTER.format(Math.round(Number(amount || 0)));
 }

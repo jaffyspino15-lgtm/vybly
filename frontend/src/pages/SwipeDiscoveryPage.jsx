@@ -175,7 +175,7 @@ export default function SwipeDiscoveryPage() {
 
           <button
             onClick={() => handleAction('more_like_this')}
-            className="flex h-12 items-center gap-2 rounded-full border border-violet-200 bg-gradient-to-r from-violet-100 to-sky-100 px-5 text-sm font-bold text-vybly-ink shadow-card transition hover:scale-105 active:scale-95"
+            className="flex h-12 items-center gap-2 rounded-full border border-[#e3d7e6] bg-[#f4ebf5] px-5 text-sm font-bold text-[#332740] shadow-card transition hover:scale-105 hover:bg-[#eee2ef] active:scale-95"
             title="More like this"
           >
             <Zap className="h-4 w-4 text-violet-600" />
@@ -184,7 +184,7 @@ export default function SwipeDiscoveryPage() {
 
           <button
             onClick={() => handleAction('love')}
-            className="flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-tr from-pink-500 to-rose-400 text-white shadow-lg transition hover:scale-105 active:scale-95"
+            className="flex h-14 w-14 items-center justify-center rounded-full bg-[#c96f86] text-white shadow-lg transition hover:scale-105 active:scale-95"
             aria-label="Love"
             title="Love & Save"
           >

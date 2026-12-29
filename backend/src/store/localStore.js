@@ -42,7 +42,7 @@ function createInitialState() {
         display_name: 'Aria Vibe',
         avatar_url: '',
         bio: 'Curating satin slips, dreamy layers, and effortless accessories.',
-        preferred_budget: 240,
+        preferred_budget: 12000,
         preferred_categories: ['dresses', 'shoes', 'bags', 'jewelry'],
         active_blend: [
           { slug: 'soft-girl', percentage: 45 },
@@ -62,7 +62,7 @@ function createInitialState() {
       {
         id: 'cart_demo_vybly',
         user_id: demoUserId,
-        budget: 240,
+        budget: 12000,
         created_at: now,
         updated_at: now,
       },
@@ -106,7 +106,7 @@ function createInitialState() {
           { slug: 'minimalist', percentage: 30 },
           { slug: 'vintage', percentage: 20 },
         ],
-        accent_gradient: 'linear-gradient(135deg, #FBCFE8 0%, #E2E8F0 55%, #FDE68A 100%)',
+        accent_gradient: 'linear-gradient(135deg, #F6E9F0 0%, #EFECF5 100%)',
         created_at: now,
       },
       {
@@ -118,7 +118,7 @@ function createInitialState() {
           { slug: 'cyberpunk', percentage: 30 },
           { slug: 'futuristic', percentage: 20 },
         ],
-        accent_gradient: 'linear-gradient(135deg, #F472B6 0%, #38BDF8 50%, #818CF8 100%)',
+        accent_gradient: 'linear-gradient(135deg, #F4E6EE 0%, #E7E5F2 100%)',
         created_at: now,
       },
     ],
@@ -146,6 +146,8 @@ function createInitialState() {
       },
     ],
     discovery_feedback: [],
+    orders: [],
+    order_items: [],
   };
 }
 

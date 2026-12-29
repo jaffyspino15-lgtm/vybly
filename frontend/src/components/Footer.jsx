@@ -1,7 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Orbit } from 'lucide-react';
 import { useApp } from '../context/AppContext.jsx';
+import VyblyLogo from './VyblyLogo.jsx';
 
 export default function Footer() {
   const { activeGradient, mode } = useApp();
@@ -10,11 +10,8 @@ export default function Footer() {
       <div className="mx-auto grid max-w-7xl gap-8 px-6 py-12 md:grid-cols-4">
         <div className="md:col-span-2">
           <Link to="/" className="inline-flex items-center gap-2.5">
-            <div
-              className="flex h-9 w-9 items-center justify-center rounded-2xl shadow-sm"
-              style={{ background: activeGradient }}
-            >
-              <Orbit className="h-4 w-4 text-vybly-ink" />
+            <div className="flex h-9 w-9 items-center justify-center rounded-2xl border border-[#e7d9e9] bg-[#f4ebf5] shadow-sm">
+              <VyblyLogo className="h-5 w-5 text-[#5d476e]" />
             </div>
             <span className="font-accent text-xl font-extrabold text-vybly-ink">VYBLY</span>
           </Link>

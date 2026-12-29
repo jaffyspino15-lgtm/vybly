@@ -17,7 +17,7 @@ const AESTHETIC_LABELS = {
 export function buildGradientFromBlend(blend, aesthetics = []) {
   const normalized = normalizeBlend(blend);
   if (!normalized.length) {
-    return 'linear-gradient(135deg, #E9D5FF 0%, #FBCFE8 50%, #BAE6FD 100%)';
+    return 'linear-gradient(135deg, #F5EEF4 0%, #ECE7F2 100%)';
   }
   const bySlug = new Map(aesthetics.map((a) => [a.slug, a]));
   const colors = normalized
@@ -201,7 +201,7 @@ export function buildSmartOutfit({
   products = [],
   aesthetics = [],
   mode = 'dress', // 'dress' | 'separates'
-  budget = 260,
+  budget = 12000,
   blend = [],
   palette = [],
   lockedSlots = {},
@@ -210,7 +210,7 @@ export function buildSmartOutfit({
   feedbackAffinity = {},
 }) {
   const safeMode = mode === 'separates' ? 'separates' : 'dress';
-  const safeBudget = Math.max(40, Number(budget) || 260);
+  const safeBudget = Math.max(2000, Number(budget) || 12000);
   const normalizedBlend = normalizeBlend(blend);
   const excludedSet = new Set(Array.isArray(excludeIds) ? excludeIds : []);
   const productsById = new Map(products.map((p) => [p.id, p]));
@@ -273,8 +273,8 @@ export function buildSmartOutfit({
 
     const slotsLeftAfterThis = remainingSlots.length - i - 1;
     const remainingBudget = roundMoney(safeBudget - runningTotal);
-    const minReserve = slotsLeftAfterThis * 18;
-    const maxForSlot = Math.max(25, remainingBudget - minReserve);
+    const minReserve = slotsLeftAfterThis * 800;
+    const maxForSlot = Math.max(1200, remainingBudget - minReserve);
 
     // Prefer highest-scoring item that fits within the remaining budget allocation
     let pick = candidates.find((c) => Number(c.product.price) <= maxForSlot);
@@ -320,7 +320,7 @@ export function buildSmartOutfit({
 export function buildSmartCart({
   products = [],
   aesthetics = [],
-  budget = 100,
+  budget = 12000,
   blend = [],
   palette = [],
   lockedItems = [],
@@ -328,7 +328,7 @@ export function buildSmartCart({
   feedbackAffinity = {},
   excludeIds = [],
 }) {
-  const safeBudget = Math.max(10, Number(budget) || 100);
+  const safeBudget = Math.max(500, Number(budget) || 12000);
   const normalizedBlend = normalizeBlend(blend);
   const excludedSet = new Set(excludeIds);
 
@@ -410,7 +410,7 @@ export function buildSmartCart({
   // 3. Second pass: if plenty of budget remains, add top-scoring bonus pieces up to 6 items
   for (const c of candidates) {
     if (selectedItems.length >= 6) break;
-    if (remaining < 10) break;
+    if (remaining < 700) break;
     if (usedProductIds.has(c.product.id)) continue;
     if (Number(c.product.price) <= remaining) {
       selectedItems.push({

@@ -11,6 +11,7 @@ import moodboardRoutes from './routes/moodboards.js';
 import cartRoutes from './routes/cart.js';
 import discoveryRoutes from './routes/discovery.js';
 import outfitRoutes from './routes/outfit.js';
+import orderRoutes from './routes/orders.js';
 
 const app = express();
 
@@ -51,6 +52,7 @@ app.use('/api/moodboards', moodboardRoutes);
 app.use('/api/cart', cartRoutes);
 app.use('/api/discovery', discoveryRoutes);
 app.use('/api/outfit', outfitRoutes);
+app.use('/api/orders', orderRoutes);
 
 // 404 handler for unknown API routes
 app.use('/api/*', (_req, res) => {

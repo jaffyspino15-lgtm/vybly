@@ -23,7 +23,7 @@ export default function HomePage() {
   const [featured, setFeatured] = useState([]);
   const [collections, setCollections] = useState([]);
   const [previewCart, setPreviewCart] = useState(null);
-  const [previewBudget, setPreviewBudget] = useState(240);
+  const [previewBudget, setPreviewBudget] = useState(12000);
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -60,10 +60,10 @@ export default function HomePage() {
       <section className="relative overflow-hidden rounded-[2.5rem] glass-panel px-6 py-12 sm:px-12 sm:py-16 lg:py-20">
         {/* Ambient blurred blobs */}
         <div
-          className="pointer-events-none absolute -right-20 -top-20 h-72 w-72 rounded-full opacity-55 blur-3xl animate-float-slow"
-          style={{ background: activeGradient }}
+          className="pointer-events-none absolute -right-20 -top-20 h-72 w-72 rounded-full opacity-50 blur-3xl"
+          style={{ backgroundColor: '#efe4f0' }}
         />
-        <div className="pointer-events-none absolute -bottom-24 -left-16 h-64 w-64 rounded-full bg-gradient-to-tr from-sky-200 via-violet-200 to-pink-200 opacity-55 blur-3xl animate-float-med" />
+        <div className="pointer-events-none absolute -bottom-24 -left-16 h-64 w-64 rounded-full bg-[#f5e8ed] opacity-55 blur-3xl" />
 
         <div className="relative grid items-center gap-10 lg:grid-cols-12">
           <div className="lg:col-span-7">
@@ -209,9 +209,9 @@ export default function HomePage() {
                   </div>
                   <input
                     type="range"
-                    min={80}
-                    max={450}
-                    step={10}
+                    min={4000}
+                    max={25000}
+                    step={500}
                     value={previewBudget}
                     onChange={(e) => setPreviewBudget(Number(e.target.value))}
                     className="vibe-slider mt-3 w-full"
@@ -232,28 +232,28 @@ export default function HomePage() {
             icon: Shirt,
             title: 'Whole Outfit Studio',
             desc: 'Pair dresses or tops & bottoms with shoes, bags & jewelry.',
-            tint: 'from-pink-100 to-violet-100',
+            tint: 'bg-[#f6eaf0]',
           },
           {
             to: '/mixer',
             icon: Wand2,
             title: 'Vibe Mixer',
             desc: 'Blend up to 3 aesthetics with live percentage sliders.',
-            tint: 'from-violet-100 to-sky-100',
+            tint: 'bg-[#efeaf5]',
           },
           {
             to: '/moodboards',
             icon: Palette,
             title: 'Moodboard Studio',
             desc: 'Upload inspiration looks and match exact hex palettes.',
-            tint: 'from-amber-100 to-pink-100',
+            tint: 'bg-[#f6efe6]',
           },
           {
             to: '/swipe',
             icon: GalleryHorizontalEnd,
             title: 'Swipe Discovery',
             desc: 'Train your style deck with love, skip, or more-like-this.',
-            tint: 'from-emerald-100 to-sky-100',
+            tint: 'bg-[#eaf2ef]',
           },
         ].map(({ to, icon: Icon, title, desc, tint }) => (
           <Link
@@ -263,7 +263,7 @@ export default function HomePage() {
           >
             <div>
               <div
-                className={`flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br ${tint} text-vybly-ink shadow-sm`}
+                className={`flex h-11 w-11 items-center justify-center rounded-2xl ${tint} text-[#453654] shadow-sm`}
               >
                 <Icon className="h-5 w-5" />
               </div>

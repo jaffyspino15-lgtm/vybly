@@ -136,7 +136,7 @@ export default function ProductDetailPage() {
                   </span>
                   <div className="h-2 flex-1 overflow-hidden rounded-full bg-violet-100">
                     <div
-                      className="h-full rounded-full bg-gradient-to-r from-violet-500 to-pink-400"
+                      className="h-full rounded-full bg-[#846b96]"
                       style={{ width: `${Math.round(w * 100)}%` }}
                     />
                   </div>

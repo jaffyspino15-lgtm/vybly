@@ -142,7 +142,7 @@ export async function updateUserProfile(userId, updates) {
   }
   if (updates.preferred_budget !== undefined) {
     const budget = Number(updates.preferred_budget);
-    if (Number.isFinite(budget) && budget >= 10 && budget <= 10000) {
+    if (Number.isFinite(budget) && budget >= 500 && budget <= 500000) {
       allowed.preferred_budget = roundMoney(budget);
     }
   }
@@ -795,7 +795,7 @@ async function ensureCartRecord(userId) {
       cart = {
         id: makeId('cart'),
         user_id: userId,
-        budget: 100,
+        budget: 12000,
         created_at: now,
         updated_at: now,
       };
@@ -814,7 +814,7 @@ async function ensureCartRecord(userId) {
 
   const { data: created, error } = await supabaseAdmin
     .from('carts')
-    .insert({ user_id: userId, budget: 100 })
+    .insert({ user_id: userId, budget: 12000 })
     .select('*')
     .single();
   if (error) throw error;
@@ -873,7 +873,7 @@ export async function getUserCart(user) {
     .filter(Boolean);
 
   const total = roundMoney(items.reduce((sum, i) => sum + i.lineTotal, 0));
-  const budget = roundMoney(Number(cart.budget ?? user.preferred_budget ?? 100));
+  const budget = roundMoney(Number(cart.budget ?? user.preferred_budget ?? 12000));
   const averageMatchScore = items.length
     ? Math.round(items.reduce((sum, i) => sum + i.matchScore, 0) / items.length)
     : 0;
@@ -896,7 +896,7 @@ export async function getUserCart(user) {
 }
 
 export async function updateCartBudget(user, budget) {
-  const safeBudget = roundMoney(Math.max(10, Math.min(10000, Number(budget) || 100)));
+  const safeBudget = roundMoney(Math.max(500, Math.min(500000, Number(budget) || 12000)));
   const cart = await ensureCartRecord(user.id);
 
   if (!config.isSupabaseEnabled) {
@@ -1047,7 +1047,7 @@ export async function previewSmartCart(params = {}, user = null) {
   return buildSmartCart({
     products: productsWithCat,
     aesthetics,
-    budget: params.budget ?? user?.preferred_budget ?? 100,
+    budget: params.budget ?? user?.preferred_budget ?? 12000,
     blend: params.blend?.length ? params.blend : user?.active_blend || [],
     palette: params.palette || [],
     lockedItems: params.lockedItems || [],
@@ -1217,4 +1217,198 @@ export async function recordDiscoveryFeedback(userId, productId, action) {
       .upsert({ user_id: userId, product_id: productId }, { onConflict: 'user_id,product_id' });
   }
   return { productId, action };
+}
+
+// ---------- Orders & Checkout ----------
+const FREE_SHIPPING_THRESHOLD_INR = 2999;
+const FLAT_SHIPPING_FEE_INR = 149;
+const GST_RATE = 0.05; // 5% GST on apparel in India
+
+function makeOrderNumber() {
+  const year = new Date().getFullYear();
+  const rand = Math.random().toString(36).slice(2, 6).toUpperCase();
+  const seq = String(Date.now()).slice(-4);
+  return `VBY-${year}-${rand}${seq}`;
+}
+
+export function computeOrderTotals(subtotal) {
+  const safeSub = roundMoney(Math.max(0, subtotal));
+  const shippingFee = safeSub === 0 || safeSub >= FREE_SHIPPING_THRESHOLD_INR ? 0 : FLAT_SHIPPING_FEE_INR;
+  const taxAmount = roundMoney(safeSub * GST_RATE);
+  const total = roundMoney(safeSub + shippingFee + taxAmount);
+  return { subtotal: safeSub, shippingFee, taxAmount, total };
+}
+
+export async function createOrderFromCart(user, payload = {}) {
+  const cart = await getUserCart(user);
+  if (!cart.items || cart.items.length === 0) {
+    const err = new Error('Your cart is empty. Add items before checking out.');
+    err.status = 400;
+    throw err;
+  }
+
+  const shippingName = String(payload.shippingName || '').trim();
+  const shippingEmail = String(payload.shippingEmail || user.email || '').trim();
+  const shippingPhone = String(payload.shippingPhone || '').trim();
+  const shippingAddress = String(payload.shippingAddress || '').trim();
+  const shippingCity = String(payload.shippingCity || '').trim();
+  const shippingState = String(payload.shippingState || '').trim();
+  const shippingPincode = String(payload.shippingPincode || '').trim();
+  const paymentMethod = String(payload.paymentMethod || 'upi').toLowerCase();
+  const notes = String(payload.notes || '').trim().slice(0, 300);
+
+  if (!shippingName || !shippingEmail || !shippingPhone || !shippingAddress || !shippingCity || !shippingState || !shippingPincode) {
+    const err = new Error('Please fill in all required shipping details.');
+    err.status = 400;
+    throw err;
+  }
+  if (!/^\d{6}$/.test(shippingPincode)) {
+    const err = new Error('Please enter a valid 6-digit Indian PIN code.');
+    err.status = 400;
+    throw err;
+  }
+  if (!['upi', 'card', 'cod'].includes(paymentMethod)) {
+    const err = new Error('Please choose a valid payment method (UPI, Card, or COD).');
+    err.status = 400;
+    throw err;
+  }
+
+  const totals = computeOrderTotals(cart.total);
+  const orderNumber = makeOrderNumber();
+  const paymentStatus = paymentMethod === 'cod' ? 'pending' : 'paid';
+  const paymentReference =
+    paymentMethod === 'upi'
+      ? `UPI-${String(payload.upiId || 'demo@upi').slice(0, 28)}`
+      : paymentMethod === 'card'
+        ? `CARD-••••${String(payload.cardLast4 || '4242').slice(-4)}`
+        : 'CASH-ON-DELIVERY';
+
+  const estDate = new Date();
+  estDate.setDate(estDate.getDate() + 4);
+  const estimatedDelivery = estDate.toISOString().slice(0, 10);
+
+  const itemSnapshots = cart.items.map((ci) => ({
+    product_id: ci.product_id,
+    product_name: ci.product.name,
+    product_slug: ci.product.slug,
+    product_image: ci.product.image_url,
+    brand: ci.product.brand || '',
+    slot_type: ci.slot_type || ci.product.slot_type || '',
+    unit_price: roundMoney(ci.product.price),
+    quantity: Number(ci.quantity) || 1,
+    line_total: roundMoney(ci.product.price * (Number(ci.quantity) || 1)),
+  }));
+
+  if (!config.isSupabaseEnabled) {
+    const now = new Date().toISOString();
+    const order = {
+      id: makeId('ord'),
+      order_number: orderNumber,
+      user_id: user.id,
+      status: 'confirmed',
+      payment_method: paymentMethod,
+      payment_status: paymentStatus,
+      payment_reference: paymentReference,
+      subtotal: totals.subtotal,
+      shipping_fee: totals.shippingFee,
+      tax_amount: totals.taxAmount,
+      total: totals.total,
+      currency: 'INR',
+      shipping_name: shippingName,
+      shipping_email: shippingEmail,
+      shipping_phone: shippingPhone,
+      shipping_address: shippingAddress,
+      shipping_city: shippingCity,
+      shipping_state: shippingState,
+      shipping_pincode: shippingPincode,
+      notes,
+      estimated_delivery: estimatedDelivery,
+      created_at: now,
+      updated_at: now,
+    };
+    if (!Array.isArray(localStore.state.orders)) localStore.state.orders = [];
+    if (!Array.isArray(localStore.state.order_items)) localStore.state.order_items = [];
+    localStore.state.orders.unshift(order);
+    const items = itemSnapshots.map((s) => ({ id: makeId('oi'), order_id: order.id, ...s }));
+    localStore.state.order_items.push(...items);
+    localStore.save();
+    await clearCart(user, false);
+    return { ...order, items };
+  }
+
+  const { data: order, error: orderErr } = await supabaseAdmin
+    .from('orders')
+    .insert({
+      order_number: orderNumber,
+      user_id: user.id,
+      status: 'confirmed',
+      payment_method: paymentMethod,
+      payment_status: paymentStatus,
+      payment_reference: paymentReference,
+      subtotal: totals.subtotal,
+      shipping_fee: totals.shippingFee,
+      tax_amount: totals.taxAmount,
+      total: totals.total,
+      currency: 'INR',
+      shipping_name: shippingName,
+      shipping_email: shippingEmail,
+      shipping_phone: shippingPhone,
+      shipping_address: shippingAddress,
+      shipping_city: shippingCity,
+      shipping_state: shippingState,
+      shipping_pincode: shippingPincode,
+      notes,
+      estimated_delivery: estimatedDelivery,
+    })
+    .select('*')
+    .single();
+  if (orderErr) throw orderErr;
+
+  const { data: insertedItems, error: itemsErr } = await supabaseAdmin
+    .from('order_items')
+    .insert(itemSnapshots.map((s) => ({ order_id: order.id, ...s })))
+    .select('*');
+  if (itemsErr) throw itemsErr;
+
+  await clearCart(user, false);
+  return { ...order, items: insertedItems || [] };
+}
+
+export async function listOrders(userId) {
+  if (!config.isSupabaseEnabled) {
+    const orders = (localStore.state.orders || [])
+      .filter((o) => o.user_id === userId)
+      .sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+    const allItems = localStore.state.order_items || [];
+    return orders.map((o) => ({
+      ...o,
+      items: allItems.filter((i) => i.order_id === o.id),
+    }));
+  }
+
+  const { data: orders, error } = await supabaseAdmin
+    .from('orders')
+    .select('*')
+    .eq('user_id', userId)
+    .order('created_at', { ascending: false });
+  if (error) throw error;
+  if (!orders?.length) return [];
+
+  const orderIds = orders.map((o) => o.id);
+  const { data: items } = await supabaseAdmin
+    .from('order_items')
+    .select('*')
+    .in('order_id', orderIds);
+
+  const byOrder = new Map();
+  for (const item of items || []) {
+    if (!byOrder.has(item.order_id)) byOrder.set(item.order_id, []);
+    byOrder.get(item.order_id).push(item);
+  }
+  return orders.map((o) => ({ ...o, items: byOrder.get(o.id) || [] }));
+}
+
+export async function getOrderById(userId, orderId) {
+  const all = await listOrders(userId);
+  return all.find((o) => o.id === orderId || o.order_number === orderId) || null;
 }

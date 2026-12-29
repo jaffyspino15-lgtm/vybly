@@ -28,13 +28,13 @@ export default function CartPage() {
     showToast,
   } = useApp();
 
-  const [budget, setBudget] = useState(cart.budget || 240);
+  const [budget, setBudget] = useState(cart.budget || 12000);
   const [building, setBuilding] = useState(false);
   const [previewCart, setPreviewCart] = useState(null);
 
   useEffect(() => {
     if (user) {
-      setBudget(cart.budget || user.preferred_budget || 240);
+      setBudget(cart.budget || user.preferred_budget || 12000);
     }
   }, [user, cart.budget]);
 
@@ -112,7 +112,7 @@ export default function CartPage() {
         {/* Cart Items */}
         <div className="space-y-4 lg:col-span-8">
           {!user && (
-            <div className="rounded-3xl border border-violet-200 bg-gradient-to-r from-violet-50 via-pink-50 to-sky-50 p-4 flex flex-wrap items-center justify-between gap-3">
+            <div className="rounded-3xl border border-[#e6d9e7] bg-[#f7f1f7] p-4 flex flex-wrap items-center justify-between gap-3">
               <div className="text-sm font-semibold text-vybly-ink">
                 Previewing Smart Vibe Cart live — sign in to lock items &amp; save your cart.
               </div>
@@ -252,9 +252,9 @@ export default function CartPage() {
               </div>
               <input
                 type="range"
-                min={80}
-                max={600}
-                step={10}
+                min={2000}
+                max={30000}
+                step={500}
                 value={budget}
                 onChange={(e) => setBudget(Number(e.target.value))}
                 onMouseUp={(e) => handleBudgetCommit(Number(e.target.value))}
@@ -265,8 +265,8 @@ export default function CartPage() {
                 <div
                   className={`h-full rounded-full transition-all duration-300 ${
                     activeCart.isOverBudget
-                      ? 'bg-gradient-to-r from-rose-400 to-pink-500'
-                      : 'bg-gradient-to-r from-violet-500 via-purple-400 to-emerald-400'
+                      ? 'bg-[#c96e7d]'
+                      : 'bg-[#7d6a91]'
                   }`}
                   style={{ width: `${budgetPct}%` }}
                 />
@@ -304,12 +304,18 @@ export default function CartPage() {
               </div>
             </div>
 
-            <button onClick={handleSmartRebuild} disabled={building} className="btn-primary w-full py-3">
+            {user && activeCart.items?.length > 0 && (
+              <Link to="/checkout" className="btn-primary w-full py-3">
+                <ShoppingBag className="h-4 w-4" />
+                Proceed to Checkout ({formatPrice(activeCart.total)})
+              </Link>
+            )}
+            <button onClick={handleSmartRebuild} disabled={building} className={`${user && activeCart.items?.length > 0 ? 'btn-secondary' : 'btn-primary'} w-full py-3`}>
               <Wand2 className="h-4 w-4" />
               {building ? 'Rebuilding...' : 'Optimize for My Vibe'}
             </button>
-            <p className="text-center text-[11px] text-vybly-muted">
-              Demo checkout is disabled in VYBLY — focus is curation &amp; vibe budgeting.
+            <p className="text-center text-[11px] text-[#6f627d]">
+              Free delivery above {formatPrice(2999)} across India · Demo payments only.
             </p>
           </div>
         </div>
