@@ -38,6 +38,7 @@ function isOriginAllowed(origin) {
 const corsOptions = {
   origin: (origin, cb) => {
     if (isOriginAllowed(origin)) return cb(null, true);
+    console.warn('[VYBLY CORS] Blocked origin:', origin, '| allowed:', config.allowedOrigins);
     return cb(null, false);
   },
   credentials: true,
@@ -62,6 +63,8 @@ app.get('/', (_req, res) => {
     status: 'running',
     mode: config.isSupabaseEnabled ? 'supabase' : 'local-demo',
     supabaseEnabled: config.isSupabaseEnabled,
+    corsConfiguredFromEnv: config.frontendUrlConfigured,
+    allowedOrigins: config.allowedOrigins,
     health: '/api/health',
     timestamp: new Date().toISOString(),
   });
@@ -73,6 +76,8 @@ app.get('/api/health', (_req, res) => {
     service: 'vybly-backend',
     mode: config.isSupabaseEnabled ? 'supabase' : 'local-demo',
     supabaseEnabled: config.isSupabaseEnabled,
+    corsConfiguredFromEnv: config.frontendUrlConfigured,
+    allowedOrigins: config.allowedOrigins,
     timestamp: new Date().toISOString(),
   });
 });

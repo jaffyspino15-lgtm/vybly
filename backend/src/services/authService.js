@@ -62,7 +62,7 @@ export function sanitizeUser(user) {
     display_name: user.display_name || user.email?.split('@')[0] || 'Viber',
     avatar_url: user.avatar_url || '',
     bio: user.bio || '',
-    preferred_budget: Number(user.preferred_budget ?? 100),
+    preferred_budget: Number(user.preferred_budget ?? 12000),
     preferred_categories: Array.isArray(user.preferred_categories) ? user.preferred_categories : [],
     active_blend: Array.isArray(user.active_blend) ? user.active_blend : [],
     created_at: user.created_at,
@@ -91,7 +91,7 @@ export async function getUserFromToken(token) {
         data.user.email?.split('@')[0],
       avatar_url: profile?.avatar_url || '',
       bio: profile?.bio || '',
-      preferred_budget: profile?.preferred_budget ?? 100,
+      preferred_budget: profile?.preferred_budget ?? 12000,
       preferred_categories: profile?.preferred_categories || [],
       active_blend: profile?.active_blend || [],
       created_at: profile?.created_at || data.user.created_at,
@@ -135,18 +135,29 @@ export async function signupUser({ email, password, displayName }) {
 
     let token = null;
     if (supabasePublic) {
-      const { data: sessionData } = await supabasePublic.auth.signInWithPassword({
+      const { data: sessionData, error: signInError } = await supabasePublic.auth.signInWithPassword({
         email: cleanEmail,
         password: cleanPassword,
       });
-      token = sessionData?.session?.access_token || null;
+      if (signInError || !sessionData?.session?.access_token) {
+        const err = new Error(
+          'Account created, but automatic sign-in failed. Please switch to Sign in and try again.'
+        );
+        err.status = 500;
+        throw err;
+      }
+      token = sessionData.session.access_token;
+    } else {
+      const err = new Error('SUPABASE_ANON_KEY is missing on the server for signing in.');
+      err.status = 500;
+      throw err;
     }
 
     const user = await getUserFromToken(token) || sanitizeUser({
       id: created.user.id,
       email: cleanEmail,
       display_name: cleanName,
-      preferred_budget: 100,
+      preferred_budget: 12000,
     });
     return { user, token };
   }
@@ -166,7 +177,7 @@ export async function signupUser({ email, password, displayName }) {
     display_name: cleanName,
     avatar_url: '',
     bio: '',
-    preferred_budget: 100,
+    preferred_budget: 12000,
     preferred_categories: [],
     active_blend: [],
     created_at: now,
@@ -176,7 +187,7 @@ export async function signupUser({ email, password, displayName }) {
   localStore.state.carts.push({
     id: makeId('cart'),
     user_id: newUser.id,
-    budget: 100,
+    budget: 12000,
     created_at: now,
     updated_at: now,
   });
@@ -207,7 +218,7 @@ export async function loginUser({ email, password }) {
       password: cleanPassword,
     });
     if (error || !data?.session?.access_token) {
-      const err = new Error(error?.message || 'Invalid email or password.');
+      const err = new Error('Invalid email or password.');
       err.status = 401;
       throw err;
     }

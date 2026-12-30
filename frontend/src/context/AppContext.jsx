@@ -22,7 +22,7 @@ function loadInitialBlend() {
 }
 
 export function AppProvider({ children }) {
-  const [mode, setMode] = useState('local-demo');
+  const [mode, setMode] = useState('connecting');
   const [loading, setLoading] = useState(true);
   const [categories, setCategories] = useState([]);
   const [aesthetics, setAesthetics] = useState([]);
@@ -104,6 +104,7 @@ export function AppProvider({ children }) {
         }
       } catch (err) {
         console.error('VYBLY bootstrap failed:', err);
+        if (mounted) setMode('offline');
       } finally {
         if (mounted) setLoading(false);
       }

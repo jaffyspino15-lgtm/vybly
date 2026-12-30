@@ -107,7 +107,7 @@ export default function AuthModal() {
               </button>
             </div>
 
-            {mode !== 'supabase' && (
+            {mode === 'local-demo' && (
               <div className="mb-5">
                 <button
                   type="button"

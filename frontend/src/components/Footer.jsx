@@ -20,8 +20,22 @@ export default function Footer() {
             assemble complete head-to-toe outfits tuned to your aesthetic and budget.
           </p>
           <div className="mt-4 inline-flex items-center gap-2 rounded-full bg-white/75 border border-violet-100 px-3 py-1 text-xs font-semibold text-vybly-muted">
-            <span className="h-2 w-2 rounded-full bg-emerald-400" />
-            Running in {mode === 'supabase' ? 'Supabase PostgreSQL mode' : 'Local Demo Mode (auto-seeded)'}
+            <span
+              className={`h-2 w-2 rounded-full ${
+                mode === 'offline'
+                  ? 'bg-rose-400'
+                  : mode === 'connecting'
+                    ? 'bg-amber-400'
+                    : 'bg-emerald-400'
+              }`}
+            />
+            {mode === 'supabase'
+              ? 'Running in Supabase PostgreSQL mode'
+              : mode === 'connecting'
+                ? 'Connecting to backend...'
+                : mode === 'offline'
+                  ? 'Backend currently unreachable'
+                  : 'Running in Local Demo Mode (auto-seeded)'}
           </div>
         </div>
 

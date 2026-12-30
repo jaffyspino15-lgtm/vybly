@@ -24,11 +24,14 @@ export default function HomePage() {
   const [collections, setCollections] = useState([]);
   const [previewCart, setPreviewCart] = useState(null);
   const [previewBudget, setPreviewBudget] = useState(12000);
+  const [loadError, setLoadError] = useState('');
+  const [reloadKey, setReloadKey] = useState(0);
   const navigate = useNavigate();
 
   useEffect(() => {
     let alive = true;
     async function load() {
+      setLoadError('');
       try {
         const [prodRes, colRes, cartRes] = await Promise.all([
           api.listProducts({ blend: activeBlend, sort: 'match' }),
@@ -39,15 +42,15 @@ export default function HomePage() {
         setFeatured((prodRes.products || []).slice(0, 8));
         setCollections((colRes.collections || []).slice(0, 3));
         setPreviewCart(cartRes.cart || null);
-      } catch {
-        // ignore transient load failure
+      } catch (err) {
+        if (alive) setLoadError(err.message || 'Could not load catalog right now.');
       }
     }
     load();
     return () => {
       alive = false;
     };
-  }, [activeBlend, previewBudget]);
+  }, [activeBlend, previewBudget, reloadKey]);
 
   const handleQuickVibe = async (slug) => {
     await setActiveBlend([{ slug, percentage: 100 }]);
@@ -295,6 +298,18 @@ export default function HomePage() {
             Explore full catalog <ArrowRight className="h-4 w-4" />
           </Link>
         </div>
+
+        {loadError && (
+          <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-3xl border border-rose-200 bg-rose-50/90 px-5 py-3.5 text-sm text-rose-700">
+            <span>{loadError}</span>
+            <button
+              onClick={() => setReloadKey((k) => k + 1)}
+              className="rounded-full bg-white px-4 py-1.5 text-xs font-bold text-rose-700 border border-rose-200 hover:bg-rose-100"
+            >
+              Retry
+            </button>
+          </div>
+        )}
 
         <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {featured.map((product) => (

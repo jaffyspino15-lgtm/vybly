@@ -45,7 +45,13 @@ export default function Navbar() {
               VYBLY
             </span>
             <span className="text-[10px] font-semibold tracking-wider text-vybly-muted uppercase">
-              {mode === 'supabase' ? 'Cloud Live' : 'Demo Mode'}
+              {mode === 'supabase'
+                ? 'Cloud Live'
+                : mode === 'connecting'
+                  ? 'Connecting...'
+                  : mode === 'offline'
+                    ? 'Offline'
+                    : 'Demo Mode'}
             </span>
           </div>
         </Link>

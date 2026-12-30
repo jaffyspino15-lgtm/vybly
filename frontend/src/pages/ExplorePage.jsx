@@ -18,11 +18,14 @@ export default function ExplorePage() {
   const [useActiveBlend, setUseActiveBlend] = useState(true);
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [fetchError, setFetchError] = useState('');
+  const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
     let alive = true;
     const timer = setTimeout(async () => {
       setLoading(true);
+      setFetchError('');
       try {
         const res = await api.listProducts({
           search: search.trim() || undefined,
@@ -34,8 +37,11 @@ export default function ExplorePage() {
         });
         if (!alive) return;
         setProducts(res.products || []);
-      } catch {
-        if (alive) setProducts([]);
+      } catch (err) {
+        if (alive) {
+          setProducts([]);
+          setFetchError(err.message || 'Could not load products right now.');
+        }
       } finally {
         if (alive) setLoading(false);
       }
@@ -53,7 +59,7 @@ export default function ExplorePage() {
       alive = false;
       clearTimeout(timer);
     };
-  }, [search, category, aesthetic, maxPrice, sort, useActiveBlend, activeBlend, setSearchParams]);
+  }, [search, category, aesthetic, maxPrice, sort, useActiveBlend, activeBlend, reloadKey, setSearchParams]);
 
   const clearFilters = () => {
     setSearch('');
@@ -208,6 +214,15 @@ export default function ExplorePage() {
           {Array.from({ length: 8 }).map((_, i) => (
             <div key={i} className="h-72 animate-pulse rounded-3xl bg-white/60 border border-white" />
           ))}
+        </div>
+      ) : fetchError ? (
+        <div className="mt-12 rounded-4xl glass-panel p-12 text-center">
+          <SearchX className="mx-auto h-10 w-10 text-rose-400" />
+          <h3 className="mt-3 text-xl font-bold text-vybly-ink">Couldn&apos;t load products</h3>
+          <p className="mt-1 text-sm text-vybly-muted">{fetchError}</p>
+          <button onClick={() => setReloadKey((k) => k + 1)} className="btn-primary mt-5">
+            Try again
+          </button>
         </div>
       ) : products.length === 0 ? (
         <div className="mt-12 rounded-4xl glass-panel p-12 text-center">

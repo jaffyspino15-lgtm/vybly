@@ -1,5 +1,9 @@
 function resolveApiBase(rawUrl) {
-  const trimmed = String(rawUrl || '').trim().replace(/\/+$/, '');
+  const trimmed = String(rawUrl || '')
+    .trim()
+    .replace(/^['"]+|['"]+$/g, '')
+    .trim()
+    .replace(/\/+$/, '');
   if (!trimmed) return '/api';
   if (trimmed.endsWith('/api')) return trimmed;
   return `${trimmed}/api`;
@@ -37,11 +41,20 @@ export async function apiRequest(path, options = {}) {
     reqHeaders['Content-Type'] = 'application/json';
   }
 
-  const res = await fetch(`${API_BASE}${path}`, {
-    method,
-    headers: reqHeaders,
-    body: isFormData ? body : body !== undefined ? JSON.stringify(body) : undefined,
-  });
+  let res;
+  try {
+    res = await fetch(`${API_BASE}${path}`, {
+      method,
+      headers: reqHeaders,
+      body: isFormData ? body : body !== undefined ? JSON.stringify(body) : undefined,
+    });
+  } catch {
+    const error = new Error(
+      'Unable to reach the server. Please check your connection or try again shortly.'
+    );
+    error.status = 0;
+    throw error;
+  }
 
   const contentType = res.headers.get('content-type') || '';
   const data = contentType.includes('application/json') ? await res.json() : await res.text();
