@@ -1,4 +1,11 @@
-const API_BASE = (import.meta.env.VITE_API_URL || '/api').replace(/\/$/, '');
+function resolveApiBase(rawUrl) {
+  const trimmed = String(rawUrl || '').trim().replace(/\/+$/, '');
+  if (!trimmed) return '/api';
+  if (trimmed.endsWith('/api')) return trimmed;
+  return `${trimmed}/api`;
+}
+
+const API_BASE = resolveApiBase(import.meta.env.VITE_API_URL);
 const TOKEN_KEY = 'vybly_auth_token';
 
 export function getStoredToken() {

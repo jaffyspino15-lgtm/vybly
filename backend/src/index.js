@@ -15,24 +15,57 @@ import orderRoutes from './routes/orders.js';
 
 const app = express();
 
-// Ensure local uploads directory exists for demo mode moodboard uploads
-if (!config.isSupabaseEnabled) {
-  fs.mkdirSync(UPLOADS_DIR, { recursive: true });
+// Ensure local uploads directory exists for non-serverless local demo mode
+if (!config.isSupabaseEnabled && !config.isVercel) {
+  try {
+    fs.mkdirSync(UPLOADS_DIR, { recursive: true });
+  } catch {
+    // Ignore on read-only filesystems
+  }
 }
 
-app.use(
-  cors({
-    origin: (origin, cb) => {
-      if (!origin || origin === config.clientOrigin || origin.includes('localhost')) {
-        return cb(null, true);
-      }
-      cb(null, false);
-    },
-    credentials: true,
-  })
-);
+// Strict CORS configuration applied before all routes & preflight requests
+const LOCAL_DEV_ORIGIN_RE = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/;
+
+function isOriginAllowed(origin) {
+  if (!origin) return true; // Non-browser tools (curl, health checks, server-to-server)
+  const normalized = origin.replace(/\/+$/, '');
+  if (config.allowedOrigins.includes(normalized)) return true;
+  if (LOCAL_DEV_ORIGIN_RE.test(normalized)) return true;
+  return false;
+}
+
+const corsOptions = {
+  origin: (origin, cb) => {
+    if (isOriginAllowed(origin)) return cb(null, true);
+    return cb(null, false);
+  },
+  credentials: true,
+  methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization'],
+};
+
+app.use(cors(corsOptions));
+app.options('*', cors(corsOptions));
+
 app.use(express.json({ limit: '4mb' }));
-app.use('/uploads', express.static(UPLOADS_DIR));
+
+if (!config.isVercel) {
+  app.use('/uploads', express.static(UPLOADS_DIR));
+}
+
+// Root health check (prevents "Cannot GET /" in production)
+app.get('/', (_req, res) => {
+  res.json({
+    ok: true,
+    service: 'vybly-backend',
+    status: 'running',
+    mode: config.isSupabaseEnabled ? 'supabase' : 'local-demo',
+    supabaseEnabled: config.isSupabaseEnabled,
+    health: '/api/health',
+    timestamp: new Date().toISOString(),
+  });
+});
 
 app.get('/api/health', (_req, res) => {
   res.json({
@@ -72,7 +105,12 @@ app.use((err, _req, res, _next) => {
   res.status(status).json({ error: message });
 });
 
-app.listen(config.port, () => {
-  const modeLabel = config.isSupabaseEnabled ? 'Supabase Connected' : 'Local Demo Mode';
-  console.log(`VYBLY backend running on http://localhost:${config.port} (${modeLabel})`);
-});
+// Only bind a port when running outside Vercel's serverless runtime
+if (!config.isVercel) {
+  app.listen(config.port, () => {
+    const modeLabel = config.isSupabaseEnabled ? 'Supabase Connected' : 'Local Demo Mode';
+    console.log(`VYBLY backend running on http://localhost:${config.port} (${modeLabel})`);
+  });
+}
+
+export default app;
