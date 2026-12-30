@@ -673,7 +673,7 @@ export async function createCollection(userId, payload) {
     : [];
 
   const firstProduct = products.find((p) => productIds.includes(p.id));
-  const coverImage = payload.cover_image || firstProduct?.image_url || '/images/pastel-desk-scene.png';
+  const coverImage = payload.cover_image || firstProduct?.image_url || '/images/catalog/champagne-slip-dress.jpg';
   const accentGradient = buildGradientFromBlend(
     aestheticSlugs.map((slug) => ({ slug, percentage: 100 })),
     aesthetics

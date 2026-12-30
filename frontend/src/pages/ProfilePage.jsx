@@ -64,82 +64,80 @@ export default function ProfilePage() {
 
   if (!user) {
     return (
-      <div className="mx-auto max-w-xl px-4 py-20 text-center">
-        <div
-          className="mx-auto flex h-16 w-16 items-center justify-center rounded-3xl shadow-glow"
-          style={{ background: activeGradient }}
-        >
-          <User className="h-7 w-7 text-vybly-ink" />
+      <div className="mx-auto max-w-xl px-6 py-24 text-center">
+        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full border border-vybly-border bg-vybly-blush">
+          <User className="h-6 w-6 text-vybly-plum" strokeWidth={1.5} />
         </div>
-        <h1 className="mt-5 text-3xl font-bold text-vybly-ink">Your VYBLY Space</h1>
-        <p className="mt-2 text-sm text-vybly-muted">
-          Sign in to access saved favorites, custom vibe blends, moodboards, and your Smart Vibe Cart.
+        <h1 className="mt-6 font-display text-4xl font-normal text-vybly-ink">Your Account</h1>
+        <p className="mt-2 text-[13px] text-vybly-muted">
+          Sign in to access saved favorites, order history, custom mood blends, and moodboards.
         </p>
-        <button onClick={() => setAuthModalOpen(true)} className="btn-primary mt-6 px-8 py-3">
-          Sign in / Try Demo Account
+        <button onClick={() => setAuthModalOpen(true)} className="btn-primary mt-7 px-8 py-3">
+          Sign in / Create Account
         </button>
       </div>
     );
   }
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
-      {/* Header Card */}
-      <div className="rounded-4xl glass-panel p-6 sm:p-8 flex flex-wrap items-center justify-between gap-6">
-        <div className="flex items-center gap-4">
+    <div className="mx-auto max-w-7xl px-6 py-12 sm:px-8">
+      <div className="flex flex-wrap items-center justify-between gap-6 border border-vybly-border bg-vybly-cream p-7 sm:p-9">
+        <div className="flex items-center gap-5">
           <div
-            className="flex h-16 w-16 items-center justify-center rounded-3xl text-2xl font-extrabold text-vybly-ink shadow-md"
+            className="flex h-16 w-16 items-center justify-center rounded-full border border-vybly-border font-display text-2xl text-vybly-ink"
             style={{ background: activeGradient }}
           >
             {(user.display_name || user.email || 'V')[0].toUpperCase()}
           </div>
           <div>
-            <h1 className="text-2xl font-bold text-vybly-ink">{user.display_name}</h1>
-            <p className="text-sm text-vybly-muted">{user.email}</p>
-            {user.bio && <p className="mt-1 text-xs text-vybly-muted max-w-md">{user.bio}</p>}
+            <h1 className="font-display text-3xl font-normal text-vybly-ink">
+              {user.display_name}
+            </h1>
+            <p className="text-[13px] text-vybly-muted">{user.email}</p>
+            {user.bio && <p className="mt-1 max-w-md text-[12px] text-vybly-subtle">{user.bio}</p>}
           </div>
         </div>
 
-        <button onClick={logout} className="btn-secondary !py-2">
-          <LogOut className="h-4 w-4" /> Sign out
+        <button onClick={logout} className="btn-secondary">
+          <LogOut className="h-3.5 w-3.5" strokeWidth={1.5} /> Sign out
         </button>
       </div>
 
       {/* Tabs */}
-      <div className="mt-6 flex flex-wrap gap-2">
+      <div className="mt-8 flex flex-wrap gap-6 border-b border-vybly-border">
         {[
           { key: 'favorites', label: `Favorites (${favorites.length})`, icon: Heart },
           { key: 'orders', label: `Orders (${orders.length})`, icon: PackageCheck },
-          { key: 'blends', label: `Vibe Blends (${blends.length})`, icon: Wand2 },
+          { key: 'blends', label: `Blends (${blends.length})`, icon: Wand2 },
           { key: 'moodboards', label: `Moodboards (${moodboards.length})`, icon: Palette },
           { key: 'settings', label: 'Settings', icon: User },
         ].map(({ key, label, icon: Icon }) => (
           <button
             key={key}
             onClick={() => setSearchParams({ tab: key })}
-            className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-bold transition ${
+            className={`inline-flex items-center gap-2 pb-3 text-[12px] uppercase tracking-[0.12em] transition-colors ${
               tab === key
-                ? 'bg-vybly-ink text-white shadow-sm'
-                : 'bg-white/75 text-vybly-ink hover:bg-white'
+                ? 'border-b border-vybly-ink font-medium text-vybly-ink'
+                : 'text-vybly-muted hover:text-vybly-ink'
             }`}
           >
-            <Icon className="h-4 w-4" /> {label}
+            <Icon className="h-3.5 w-3.5" strokeWidth={1.5} /> {label}
           </button>
         ))}
       </div>
 
-      <div className="mt-6">
+      <div className="mt-8">
         {tab === 'favorites' &&
           (favorites.length === 0 ? (
-            <div className="rounded-3xl glass-panel p-10 text-center">
-              <Heart className="mx-auto h-9 w-9 text-pink-400" />
-              <p className="mt-2 text-sm font-semibold text-vybly-ink">No favorites saved yet</p>
-              <Link to="/explore" className="btn-primary mt-4">
-                Discover products
+            <div className="border border-vybly-border bg-vybly-cream p-12 text-center">
+              <Heart className="mx-auto h-7 w-7 text-vybly-subtle" strokeWidth={1.5} />
+              <p className="mt-3 font-display text-2xl text-vybly-ink">No saved favorites yet</p>
+              <Link to="/explore" className="btn-primary mt-5">
+                Explore Collection
               </Link>
             </div>
           ) : (
-            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
               {favorites.map((p) => (
                 <ProductCard key={p.id} product={p} />
               ))}
@@ -148,124 +146,165 @@ export default function ProfilePage() {
 
         {tab === 'orders' &&
           (orders.length === 0 ? (
-            <div className="rounded-3xl glass-panel p-10 text-center">
-              <PackageCheck className="mx-auto h-9 w-9 text-[#8c739e]" />
-              <p className="mt-2 text-sm font-semibold text-[#261f30]">No orders placed yet</p>
-              <Link to="/outfit" className="btn-primary mt-4">
-                Build an Outfit
+            <div className="border border-vybly-border bg-vybly-cream p-12 text-center">
+              <PackageCheck className="mx-auto h-7 w-7 text-vybly-subtle" strokeWidth={1.5} />
+              <p className="mt-3 font-display text-2xl text-vybly-ink">No orders yet</p>
+              <Link to="/explore" className="btn-primary mt-5">
+                Start Shopping
               </Link>
             </div>
           ) : (
             <div className="space-y-4">
               {orders.map((ord) => (
-                <div key={ord.id} className="rounded-3xl glass-panel p-5 space-y-3">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
+                <div key={ord.id} className="border border-vybly-border bg-vybly-cream p-6 space-y-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-vybly-border pb-3">
                     <div>
-                      <span className="text-sm font-extrabold text-[#261f30]">{ord.order_number}</span>
-                      <span className="ml-2 text-xs text-[#6f627d]">
-                        {new Date(ord.created_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
+                      <span className="text-[13px] font-medium text-vybly-ink">
+                        {ord.order_number}
+                      </span>
+                      <span className="ml-3 text-[12px] text-vybly-muted">
+                        {new Date(ord.created_at).toLocaleDateString('en-IN', {
+                          day: 'numeric',
+                          month: 'short',
+                          year: 'numeric',
+                        })}
                       </span>
                     </div>
-                    <div className="flex items-center gap-2">
-                      <span className="chip-soft uppercase">{ord.status}</span>
-                      <span className="text-base font-extrabold text-[#261f30]">{formatPrice(ord.total)}</span>
+                    <div className="flex items-center gap-3">
+                      <span className="chip-soft">{ord.status}</span>
+                      <span className="font-display text-xl text-vybly-ink">
+                        {formatPrice(ord.total)}
+                      </span>
                     </div>
                   </div>
-                  <div className="flex flex-wrap gap-2">
+                  <div className="flex flex-wrap gap-3">
                     {(ord.items || []).map((it) => (
-                      <div key={it.id} className="flex items-center gap-2 rounded-2xl bg-[#f8f3f8] p-2 pr-3 border border-[#ebe0ed]">
-                        <img src={it.product_image} alt={it.product_name} className="h-10 w-10 rounded-lg object-cover" />
-                        <div className="text-xs">
-                          <div className="font-bold text-[#261f30]">{it.product_name}</div>
-                          <div className="text-[#6f627d]">Qty {it.quantity} · {formatPrice(it.unit_price)}</div>
+                      <div
+                        key={it.id}
+                        className="flex items-center gap-3 border border-vybly-border bg-vybly-ivory p-2 pr-4"
+                      >
+                        <img
+                          src={it.product_image}
+                          alt={it.product_name}
+                          className="h-12 w-10 object-cover bg-vybly-blush/40"
+                        />
+                        <div className="text-[12px]">
+                          <div className="font-medium text-vybly-ink">{it.product_name}</div>
+                          <div className="text-vybly-muted">
+                            Qty {it.quantity} · {formatPrice(it.unit_price)}
+                          </div>
                         </div>
                       </div>
                     ))}
                   </div>
-                  <div className="text-xs text-[#6f627d]">
-                    Deliver to: {ord.shipping_address}, {ord.shipping_city}, {ord.shipping_state} – {ord.shipping_pincode} · Est. {ord.estimated_delivery}
+                  <div className="text-[12px] text-vybly-subtle">
+                    Deliver to: {ord.shipping_address}, {ord.shipping_city}, {ord.shipping_state} –{' '}
+                    {ord.shipping_pincode} · Est. {ord.estimated_delivery}
                   </div>
                 </div>
               ))}
             </div>
           ))}
 
-        {tab === 'blends' && (
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {blends.map((vb) => (
-              <div key={vb.id} className="glass-card rounded-3xl p-4">
-                <div
-                  className="h-20 rounded-2xl"
-                  style={{ background: vb.accent_gradient }}
-                />
-                <h3 className="mt-3 text-base font-bold text-vybly-ink">{vb.name}</h3>
-                <p className="mt-1 text-xs text-vybly-muted capitalize">
-                  {(vb.blend || []).map((b) => `${b.slug.replace('-', ' ')} ${b.percentage}%`).join(' · ')}
-                </p>
-                <button
-                  onClick={() => {
-                    setActiveBlend(vb.blend);
-                    showToast(`Activated "${vb.name}"`);
-                  }}
-                  className="btn-secondary mt-3 w-full !py-2 !text-xs"
-                >
-                  <Play className="h-3.5 w-3.5" /> Activate Blend
-                </button>
-              </div>
-            ))}
-          </div>
-        )}
-
-        {tab === 'moodboards' && (
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {moodboards.map((mb) => (
-              <Link key={mb.id} to="/moodboards" className="glass-card rounded-3xl p-4">
-                <div className="flex gap-1.5">
-                  {(mb.palette || []).map((hex) => (
-                    <div
-                      key={hex}
-                      className="h-14 flex-1 rounded-xl border border-white"
-                      style={{ backgroundColor: hex }}
-                    />
-                  ))}
-                </div>
-                <h3 className="mt-3 text-base font-bold text-vybly-ink">{mb.title}</h3>
-                <p className="mt-1 line-clamp-2 text-xs text-vybly-muted">
-                  {mb.description || `${(mb.cards || []).length} inspiration cards`}
-                </p>
+        {tab === 'blends' &&
+          (blends.length === 0 ? (
+            <div className="border border-vybly-border bg-vybly-cream p-12 text-center">
+              <p className="font-display text-2xl text-vybly-ink">No saved blends yet</p>
+              <Link to="/mixer" className="btn-primary mt-5">
+                Open Vibe Mixer
               </Link>
-            ))}
-          </div>
-        )}
+            </div>
+          ) : (
+            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              {blends.map((vb) => (
+                <div key={vb.id} className="border border-vybly-border bg-vybly-cream p-5">
+                  <div
+                    className="h-16 border border-vybly-border"
+                    style={{ background: vb.accent_gradient }}
+                  />
+                  <h3 className="mt-4 font-display text-2xl font-normal text-vybly-ink">
+                    {vb.name}
+                  </h3>
+                  <p className="mt-1 text-[12px] text-vybly-muted capitalize">
+                    {(vb.blend || [])
+                      .map((b) => `${b.slug.replace('-', ' ')} ${b.percentage}%`)
+                      .join(' · ')}
+                  </p>
+                  <button
+                    onClick={() => {
+                      setActiveBlend(vb.blend);
+                      showToast(`Activated "${vb.name}"`);
+                    }}
+                    className="btn-secondary mt-4 w-full"
+                  >
+                    <Play className="h-3.5 w-3.5" /> Activate
+                  </button>
+                </div>
+              ))}
+            </div>
+          ))}
+
+        {tab === 'moodboards' &&
+          (moodboards.length === 0 ? (
+            <div className="border border-vybly-border bg-vybly-cream p-12 text-center">
+              <p className="font-display text-2xl text-vybly-ink">No saved moodboards yet</p>
+              <Link to="/moodboards" className="btn-primary mt-5">
+                Create Moodboard
+              </Link>
+            </div>
+          ) : (
+            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              {moodboards.map((mb) => (
+                <Link
+                  key={mb.id}
+                  to="/moodboards"
+                  className="block border border-vybly-border bg-vybly-cream p-5 hover:border-vybly-plum transition-colors"
+                >
+                  <div className="flex gap-1.5">
+                    {(mb.palette || []).map((hex) => (
+                      <div
+                        key={hex}
+                        className="h-12 flex-1 border border-vybly-border/60"
+                        style={{ backgroundColor: hex }}
+                      />
+                    ))}
+                  </div>
+                  <h3 className="mt-4 font-display text-2xl font-normal text-vybly-ink">
+                    {mb.title}
+                  </h3>
+                  <p className="mt-1 line-clamp-2 text-[12px] text-vybly-muted">
+                    {mb.description || `${(mb.cards || []).length} references`}
+                  </p>
+                </Link>
+              ))}
+            </div>
+          ))}
 
         {tab === 'settings' && (
-          <form onSubmit={handleSaveProfile} className="max-w-lg rounded-3xl glass-panel p-6 space-y-4">
+          <form
+            onSubmit={handleSaveProfile}
+            className="max-w-lg border border-vybly-border bg-vybly-cream p-7 space-y-5"
+          >
             <div>
-              <label className="text-xs font-bold uppercase tracking-wider text-vybly-muted">
-                Display Name
-              </label>
+              <label className="editorial-kicker">Display Name</label>
               <input
                 type="text"
                 value={displayName}
                 onChange={(e) => setDisplayName(e.target.value)}
-                className="input-soft mt-1"
+                className="input-soft mt-1.5"
               />
             </div>
             <div>
-              <label className="text-xs font-bold uppercase tracking-wider text-vybly-muted">
-                Bio
-              </label>
+              <label className="editorial-kicker">Bio</label>
               <textarea
                 rows={3}
                 value={bio}
                 onChange={(e) => setBio(e.target.value)}
-                className="input-soft mt-1 resize-none"
+                className="input-soft mt-1.5 resize-none"
               />
             </div>
             <div>
-              <label className="text-xs font-bold uppercase tracking-wider text-vybly-muted">
-                Preferred Budget (₹)
-              </label>
+              <label className="editorial-kicker">Preferred Budget (₹)</label>
               <input
                 type="number"
                 min={1000}
@@ -273,11 +312,11 @@ export default function ProfilePage() {
                 step={500}
                 value={preferredBudget}
                 onChange={(e) => setPreferredBudget(e.target.value)}
-                className="input-soft mt-1"
+                className="input-soft mt-1.5"
               />
             </div>
             <button type="submit" disabled={saving} className="btn-primary">
-              <Save className="h-4 w-4" />
+              <Save className="h-3.5 w-3.5" />
               {saving ? 'Saving...' : 'Save Changes'}
             </button>
           </form>

@@ -1,10 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Bookmark, Check, Layers, Plus, Trash2, X } from 'lucide-react';
+import { Bookmark, Check, Plus, Trash2, X } from 'lucide-react';
 import { useApp } from '../context/AppContext.jsx';
 import { api } from '../lib/api.js';
 import { formatPrice } from '../lib/color.js';
-import AestheticIcon from '../components/AestheticIcon.jsx';
 
 export default function CollectionsPage() {
   const { user, aesthetics, requireAuthAction, showToast } = useApp();
@@ -39,7 +38,7 @@ export default function CollectionsPage() {
     try {
       const { isSaved } = await api.toggleSaveCollection(id);
       setCollections((prev) => prev.map((c) => (c.id === id ? { ...c, isSaved } : c)));
-      showToast(isSaved ? 'Collection bookmarked' : 'Removed bookmark', 'info');
+      showToast(isSaved ? 'Edit bookmarked' : 'Bookmark removed', 'info');
     } catch (err) {
       showToast(err.message || 'Could not update bookmark', 'info');
     }
@@ -50,7 +49,7 @@ export default function CollectionsPage() {
     if (!requireAuthAction('Sign in to create personal collections')) return;
     try {
       const { collection } = await api.createCollection({
-        title: title.trim() || 'My Aesthetic Set',
+        title: title.trim() || 'My Capsule Edit',
         subtitle: subtitle.trim() || 'Personal curation',
         description,
         aesthetic_slugs: selectedVibes,
@@ -73,7 +72,7 @@ export default function CollectionsPage() {
     try {
       await api.deleteCollection(id);
       setCollections((prev) => prev.filter((c) => c.id !== id));
-      showToast('Collection deleted', 'info');
+      showToast('Edit deleted', 'info');
     } catch {
       // ignore
     }
@@ -86,16 +85,15 @@ export default function CollectionsPage() {
   };
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
-      <div className="flex flex-wrap items-end justify-between gap-4">
+    <div className="mx-auto max-w-7xl px-6 py-12 sm:px-8">
+      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-vybly-border pb-6">
         <div>
-          <span className="chip-soft">
-            <Layers className="h-3.5 w-3.5 text-violet-600" />
-            Editorial &amp; Personal
-          </span>
-          <h1 className="mt-2 text-3xl font-bold text-vybly-ink sm:text-4xl">Collections</h1>
-          <p className="mt-1 text-sm text-vybly-muted">
-            Shop complete head-to-toe outfit edits or curate your own capsule wardrobe.
+          <p className="editorial-kicker">Seasonal &amp; Personal</p>
+          <h1 className="mt-2 font-display text-4xl font-normal text-vybly-ink sm:text-5xl">
+            Curated Edits
+          </h1>
+          <p className="mt-2 text-[13px] text-vybly-muted">
+            Head-to-toe outfit stories or build your own capsule wardrobe.
           </p>
         </div>
         <button
@@ -104,18 +102,19 @@ export default function CollectionsPage() {
           }}
           className="btn-primary"
         >
-          <Plus className="h-4 w-4" /> New Collection
+          <Plus className="h-3.5 w-3.5" strokeWidth={1.6} /> New Edit
         </button>
       </div>
 
       {creating && (
-        <form onSubmit={handleCreate} className="mt-6 rounded-3xl glass-panel p-5 space-y-3">
-          <div className="flex items-center justify-between">
-            <h3 className="font-bold text-vybly-ink">Create personal collection</h3>
+        <form onSubmit={handleCreate} className="mt-8 border border-vybly-border bg-vybly-cream p-6 space-y-4">
+          <div className="flex items-center justify-between border-b border-vybly-border pb-3">
+            <h3 className="font-display text-2xl font-normal text-vybly-ink">Create personal edit</h3>
             <button
               type="button"
               onClick={() => setCreating(false)}
-              className="rounded-full p-1 text-vybly-muted hover:text-vybly-ink"
+              className="p-1 text-vybly-muted hover:text-vybly-ink"
+              aria-label="Close"
             >
               <X className="h-4 w-4" />
             </button>
@@ -123,7 +122,7 @@ export default function CollectionsPage() {
           <div className="grid gap-3 sm:grid-cols-2">
             <input
               type="text"
-              placeholder="Collection title (e.g. Dreamy Balcony)"
+              placeholder="Title (e.g. Weekend in Paris)"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               className="input-soft"
@@ -131,7 +130,7 @@ export default function CollectionsPage() {
             />
             <input
               type="text"
-              placeholder="Short tagline"
+              placeholder="Short subtitle"
               value={subtitle}
               onChange={(e) => setSubtitle(e.target.value)}
               className="input-soft"
@@ -139,103 +138,108 @@ export default function CollectionsPage() {
           </div>
           <textarea
             rows={2}
-            placeholder="What feeling does this collection capture?"
+            placeholder="Describe the mood or occasion..."
             value={description}
             onChange={(e) => setDescription(e.target.value)}
             className="input-soft resize-none"
           />
-          <div className="flex flex-wrap gap-1.5">
+          <div className="flex flex-wrap gap-2">
             {aesthetics.map((aes) => (
               <button
                 key={aes.slug}
                 type="button"
                 onClick={() => toggleVibe(aes.slug)}
-                className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold transition ${
+                className={`border px-3 py-1 text-[11px] uppercase tracking-[0.08em] transition-colors ${
                   selectedVibes.includes(aes.slug)
-                    ? 'bg-vybly-ink text-white'
-                    : 'bg-white/80 text-vybly-ink border border-violet-100'
+                    ? 'border-vybly-ink bg-vybly-ink text-vybly-ivory'
+                    : 'border-vybly-border text-vybly-charcoal hover:border-vybly-plum'
                 }`}
               >
-                <AestheticIcon slug={aes.slug} className="h-3.5 w-3.5" />
                 {aes.name}
               </button>
             ))}
           </div>
           <button type="submit" className="btn-primary">
-            <Check className="h-4 w-4" /> Save Collection
+            <Check className="h-3.5 w-3.5" /> Save Edit
           </button>
         </form>
       )}
 
       {loading ? (
-        <div className="mt-8 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-10 grid gap-8 md:grid-cols-2 lg:grid-cols-3">
           {Array.from({ length: 6 }).map((_, i) => (
-            <div key={i} className="h-72 animate-pulse rounded-3xl bg-white/60 border border-white" />
+            <div key={i} className="space-y-3">
+              <div className="aspect-[4/5] animate-pulse bg-vybly-blush/50" />
+              <div className="h-6 w-2/3 animate-pulse bg-vybly-border/60" />
+            </div>
           ))}
         </div>
       ) : (
-        <div className="mt-8 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-10 grid gap-x-8 gap-y-12 md:grid-cols-2 lg:grid-cols-3">
           {collections.map((col) => (
             <Link
               key={col.id}
               to={`/collections/${col.slug}`}
-              className="group glass-card relative flex flex-col overflow-hidden rounded-3xl"
+              className="group flex flex-col"
             >
-              <div className="relative aspect-[16/10] overflow-hidden bg-violet-50">
+              <div className="relative aspect-[4/5] overflow-hidden border border-vybly-border bg-vybly-blush/40">
                 <img
                   src={col.cover_image}
                   alt={col.title}
-                  className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                  className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
                   onError={(e) => {
                     if (col.fallback_image) e.currentTarget.src = col.fallback_image;
                   }}
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-vybly-ink/60 via-transparent to-transparent" />
-                <span className="absolute left-3 top-3 rounded-full bg-white/85 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-vybly-ink">
-                  {col.is_curated ? 'Curated' : 'Personal'}
+                <span className="absolute left-3 top-3 bg-vybly-ivory/92 px-2.5 py-0.5 text-[10px] font-medium uppercase tracking-[0.12em] text-vybly-ink">
+                  {col.is_curated ? 'Editorial' : 'Personal'}
                 </span>
                 <div className="absolute right-3 top-3 flex gap-1.5">
                   <button
                     onClick={(e) => handleToggleSave(e, col.id)}
-                    className={`flex h-8 w-8 items-center justify-center rounded-full backdrop-blur-md transition ${
+                    className={`flex h-8 w-8 items-center justify-center rounded-full transition-colors ${
                       col.isSaved
-                        ? 'bg-violet-600 text-white'
-                        : 'bg-white/85 text-vybly-ink hover:bg-white'
+                        ? 'bg-vybly-plum text-vybly-ivory'
+                        : 'bg-vybly-ivory/85 text-vybly-ink hover:bg-vybly-ivory'
                     }`}
                     aria-label="Bookmark collection"
                   >
-                    <Bookmark className={`h-4 w-4 ${col.isSaved ? 'fill-current' : ''}`} />
+                    <Bookmark className={`h-3.5 w-3.5 ${col.isSaved ? 'fill-current' : ''}`} strokeWidth={1.6} />
                   </button>
                   {col.isOwner && (
                     <button
                       onClick={(e) => handleDelete(e, col.id)}
-                      className="flex h-8 w-8 items-center justify-center rounded-full bg-white/85 text-rose-500 hover:bg-rose-50"
+                      className="flex h-8 w-8 items-center justify-center rounded-full bg-vybly-ivory/85 text-rose-600 hover:bg-rose-50"
                       aria-label="Delete collection"
                     >
-                      <Trash2 className="h-4 w-4" />
+                      <Trash2 className="h-3.5 w-3.5" strokeWidth={1.6} />
                     </button>
                   )}
                 </div>
-                <div className="absolute bottom-3 left-4 right-4 text-white">
-                  <h2 className="text-xl font-bold">{col.title}</h2>
-                  <p className="text-xs text-white/85">{col.subtitle}</p>
-                </div>
               </div>
 
-              <div className="flex flex-1 flex-col p-4">
-                <p className="line-clamp-2 text-sm text-vybly-muted">{col.description}</p>
-                <div className="mt-auto flex items-center justify-between pt-4">
-                  <div className="flex items-center gap-1">
+              <div className="mt-4 flex flex-1 flex-col">
+                <div className="flex items-baseline justify-between gap-2">
+                  <h2 className="font-display text-2xl font-normal text-vybly-ink group-hover:text-vybly-plum transition-colors">
+                    {col.title}
+                  </h2>
+                  <span className="shrink-0 text-[11px] uppercase tracking-[0.1em] text-vybly-subtle">
+                    {col.productCount} pcs
+                  </span>
+                </div>
+                <p className="mt-1 text-[13px] text-vybly-muted">{col.subtitle}</p>
+                <div className="mt-auto flex items-center justify-between pt-3 border-t border-vybly-border/70">
+                  <div className="flex items-center gap-1.5">
                     {(col.palette || []).slice(0, 4).map((hex) => (
                       <span
                         key={hex}
-                        className="h-4 w-4 rounded-full border border-white shadow-sm"
+                        className="h-3 w-3 rounded-full border border-vybly-border"
                         style={{ backgroundColor: hex }}
                       />
                     ))}
                   </div>
-                  <span className="text-xs font-bold text-vybly-ink">
-                    {col.productCount} items · {formatPrice(col.totalPrice)}
+                  <span className="text-[12px] text-vybly-charcoal">
+                    Full edit {formatPrice(col.totalPrice)}
                   </span>
                 </div>
               </div>

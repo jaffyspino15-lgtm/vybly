@@ -2,10 +2,10 @@ import React, { useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Lock, Mail, User, UserCheck, X } from 'lucide-react';
 import { useApp } from '../context/AppContext.jsx';
-import VyblyLogo from './VyblyLogo.jsx';
+import { VyblyMark } from './VyblyLogo.jsx';
 
 export default function AuthModal() {
-  const { authModalOpen, setAuthModalOpen, login, signup, loginDemo, mode, activeGradient } = useApp();
+  const { authModalOpen, setAuthModalOpen, login, signup, loginDemo, mode } = useApp();
   const [tab, setTab] = useState('login');
   const [displayName, setDisplayName] = useState('');
   const [email, setEmail] = useState('');
@@ -49,46 +49,48 @@ export default function AuthModal() {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-vybly-ink/35 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-vybly-ink/40 p-4 backdrop-blur-[2px]"
           onClick={() => setAuthModalOpen(false)}
         >
           <motion.div
-            initial={{ opacity: 0, scale: 0.94, y: 16 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.95, y: 12 }}
-            transition={{ type: 'spring', damping: 24, stiffness: 280 }}
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 8 }}
+            transition={{ duration: 0.22 }}
             onClick={(e) => e.stopPropagation()}
-            className="relative w-full max-w-md overflow-hidden rounded-4xl glass-panel bg-white/90 p-6 sm:p-8"
+            className="relative w-full max-w-md border border-vybly-border bg-vybly-ivory p-7 sm:p-9 shadow-xl"
           >
             <button
               onClick={() => setAuthModalOpen(false)}
-              className="absolute right-4 top-4 flex h-8 w-8 items-center justify-center rounded-full bg-white/80 text-vybly-muted hover:text-vybly-ink"
+              className="absolute right-5 top-5 flex h-8 w-8 items-center justify-center text-vybly-muted hover:text-vybly-ink transition-colors"
               aria-label="Close"
             >
-              <X className="h-4 w-4" />
+              <X className="h-4 w-4" strokeWidth={1.5} />
             </button>
 
-            <div className="mb-6 text-center">
-              <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl border border-[#e7d9e9] bg-[#f4ebf5] shadow-sm">
-                <VyblyLogo className="h-7 w-7 text-[#5d476e]" />
+            <div className="mb-7 text-center">
+              <div className="mx-auto mb-3 flex justify-center">
+                <VyblyMark className="h-9 w-9 text-vybly-ink" />
               </div>
-              <h2 className="text-2xl font-bold text-vybly-ink">
-                {tab === 'login' ? 'Welcome back' : 'Create your vibe space'}
+              <h2 className="font-display text-3xl font-normal text-vybly-ink">
+                {tab === 'login' ? 'Welcome back' : 'Create an account'}
               </h2>
-              <p className="mt-1 text-sm text-vybly-muted">
-                Save blends, moodboards, favorites, and your Smart Vibe Cart.
+              <p className="mt-1.5 text-[13px] text-vybly-muted">
+                Access saved blends, moodboards, favorites, and your bag.
               </p>
             </div>
 
-            <div className="mb-5 grid grid-cols-2 gap-1 rounded-full bg-violet-100/60 p-1">
+            <div className="mb-6 grid grid-cols-2 border-b border-vybly-border">
               <button
                 type="button"
                 onClick={() => {
                   setTab('login');
                   setError('');
                 }}
-                className={`rounded-full py-2 text-xs font-bold transition ${
-                  tab === 'login' ? 'bg-white text-vybly-ink shadow-sm' : 'text-vybly-muted'
+                className={`pb-2.5 text-[12px] uppercase tracking-[0.12em] transition-colors ${
+                  tab === 'login'
+                    ? 'border-b border-vybly-ink font-medium text-vybly-ink'
+                    : 'text-vybly-muted hover:text-vybly-ink'
                 }`}
               >
                 Sign in
@@ -99,8 +101,10 @@ export default function AuthModal() {
                   setTab('signup');
                   setError('');
                 }}
-                className={`rounded-full py-2 text-xs font-bold transition ${
-                  tab === 'signup' ? 'bg-white text-vybly-ink shadow-sm' : 'text-vybly-muted'
+                className={`pb-2.5 text-[12px] uppercase tracking-[0.12em] transition-colors ${
+                  tab === 'signup'
+                    ? 'border-b border-vybly-ink font-medium text-vybly-ink'
+                    : 'text-vybly-muted hover:text-vybly-ink'
                 }`}
               >
                 Create account
@@ -113,24 +117,21 @@ export default function AuthModal() {
                   type="button"
                   onClick={handleDemo}
                   disabled={submitting}
-                  className="w-full rounded-2xl border border-[#e4d7e6] bg-[#f7f1f7] px-4 py-3 text-sm font-bold text-[#332740] hover:bg-[#f0e6f1] transition flex items-center justify-center gap-2"
+                  className="btn-secondary w-full"
                 >
-                  <UserCheck className="h-4 w-4 text-violet-600" />
-                  Try Demo Account (Aria Vibe)
+                  <UserCheck className="h-4 w-4 text-vybly-plum" strokeWidth={1.5} />
+                  Continue with Demo Account
                 </button>
-                <p className="mt-1.5 text-center text-[11px] text-vybly-muted">
-                  Includes pre-saved blends, moodboards &amp; sample cart items
-                </p>
               </div>
             )}
 
-            <form onSubmit={handleSubmit} className="space-y-3">
+            <form onSubmit={handleSubmit} className="space-y-3.5">
               {tab === 'signup' && (
                 <div className="relative">
-                  <User className="absolute left-3.5 top-3 h-4 w-4 text-vybly-muted" />
+                  <User className="absolute left-3.5 top-3 h-4 w-4 text-vybly-subtle" strokeWidth={1.5} />
                   <input
                     type="text"
-                    placeholder="Display name"
+                    placeholder="Full name"
                     value={displayName}
                     onChange={(e) => setDisplayName(e.target.value)}
                     className="input-soft pl-10"
@@ -140,7 +141,7 @@ export default function AuthModal() {
               )}
 
               <div className="relative">
-                <Mail className="absolute left-3.5 top-3 h-4 w-4 text-vybly-muted" />
+                <Mail className="absolute left-3.5 top-3 h-4 w-4 text-vybly-subtle" strokeWidth={1.5} />
                 <input
                   type="email"
                   placeholder="Email address"
@@ -152,10 +153,10 @@ export default function AuthModal() {
               </div>
 
               <div className="relative">
-                <Lock className="absolute left-3.5 top-3 h-4 w-4 text-vybly-muted" />
+                <Lock className="absolute left-3.5 top-3 h-4 w-4 text-vybly-subtle" strokeWidth={1.5} />
                 <input
                   type="password"
-                  placeholder="Password (min. 6 chars)"
+                  placeholder="Password (min. 6 characters)"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   className="input-soft pl-10"
@@ -165,14 +166,14 @@ export default function AuthModal() {
               </div>
 
               {error && (
-                <div className="rounded-2xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-semibold text-rose-600">
+                <div className="border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs text-rose-700">
                   {error}
                 </div>
               )}
 
-              <button type="submit" disabled={submitting} className="btn-primary w-full py-3 mt-2">
+              <button type="submit" disabled={submitting} className="btn-primary mt-2 w-full py-3">
                 {submitting
-                  ? 'Just a second...'
+                  ? 'Please wait...'
                   : tab === 'login'
                     ? 'Sign in'
                     : 'Create account'}

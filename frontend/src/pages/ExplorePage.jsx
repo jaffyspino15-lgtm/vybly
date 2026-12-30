@@ -1,10 +1,11 @@
 import React, { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Compass, Search, SearchX, SlidersHorizontal, X } from 'lucide-react';
+import { Search, SearchX, SlidersHorizontal, X } from 'lucide-react';
 import { useApp } from '../context/AppContext.jsx';
 import { api } from '../lib/api.js';
 import ProductCard from '../components/ProductCard.jsx';
-import AestheticIcon from '../components/AestheticIcon.jsx';
+
+const MAX_PRICE_LIMIT = 8000;
 
 export default function ExplorePage() {
   const { categories, aesthetics, activeBlend } = useApp();
@@ -13,7 +14,7 @@ export default function ExplorePage() {
   const [search, setSearch] = useState(searchParams.get('search') || '');
   const [category, setCategory] = useState(searchParams.get('category') || 'all');
   const [aesthetic, setAesthetic] = useState(searchParams.get('aesthetic') || 'all');
-  const [maxPrice, setMaxPrice] = useState(Number(searchParams.get('maxPrice')) || 6000);
+  const [maxPrice, setMaxPrice] = useState(Number(searchParams.get('maxPrice')) || MAX_PRICE_LIMIT);
   const [sort, setSort] = useState(searchParams.get('sort') || 'match');
   const [useActiveBlend, setUseActiveBlend] = useState(true);
   const [products, setProducts] = useState([]);
@@ -31,7 +32,7 @@ export default function ExplorePage() {
           search: search.trim() || undefined,
           category: category !== 'all' ? category : undefined,
           aesthetic: aesthetic !== 'all' ? aesthetic : undefined,
-          maxPrice: maxPrice < 6000 ? maxPrice : undefined,
+          maxPrice: maxPrice < MAX_PRICE_LIMIT ? maxPrice : undefined,
           sort,
           blend: useActiveBlend && aesthetic === 'all' ? activeBlend : undefined,
         });
@@ -51,7 +52,7 @@ export default function ExplorePage() {
     if (search.trim()) nextParams.set('search', search.trim());
     if (category !== 'all') nextParams.set('category', category);
     if (aesthetic !== 'all') nextParams.set('aesthetic', aesthetic);
-    if (maxPrice < 6000) nextParams.set('maxPrice', String(maxPrice));
+    if (maxPrice < MAX_PRICE_LIMIT) nextParams.set('maxPrice', String(maxPrice));
     if (sort !== 'match') nextParams.set('sort', sort);
     setSearchParams(nextParams, { replace: true });
 
@@ -65,48 +66,50 @@ export default function ExplorePage() {
     setSearch('');
     setCategory('all');
     setAesthetic('all');
-    setMaxPrice(6000);
+    setMaxPrice(MAX_PRICE_LIMIT);
     setSort('match');
     setUseActiveBlend(true);
   };
 
+  const hasActiveFilters =
+    search || category !== 'all' || aesthetic !== 'all' || maxPrice < MAX_PRICE_LIMIT;
+
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
-      <div className="flex flex-wrap items-end justify-between gap-4">
+    <div className="mx-auto max-w-7xl px-6 py-12 sm:px-8">
+      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-vybly-border pb-6">
         <div>
-          <span className="chip-soft">
-            <Compass className="h-3.5 w-3.5 text-violet-600" />
-            Curated Catalog
-          </span>
-          <h1 className="mt-2 text-3xl font-bold text-vybly-ink sm:text-4xl">
+          <p className="editorial-kicker">The Collection</p>
+          <h1 className="mt-2 font-display text-4xl font-normal text-vybly-ink sm:text-5xl">
             Explore by feeling
           </h1>
-          <p className="mt-1 text-sm text-vybly-muted">
-            {loading ? 'Tuning matches...' : `${products.length} dresses, layers & accessories matched to your vibe`}
+          <p className="mt-2 text-[13px] text-vybly-muted">
+            {loading
+              ? 'Loading pieces...'
+              : `${products.length} contemporary pieces tailored to your vibe`}
           </p>
         </div>
 
-        <label className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-white/80 px-4 py-2 text-xs font-bold text-vybly-ink border border-violet-200/70">
+        <label className="inline-flex cursor-pointer items-center gap-2 text-[12px] tracking-[0.06em] uppercase text-vybly-muted">
           <input
             type="checkbox"
             checked={useActiveBlend}
             onChange={(e) => setUseActiveBlend(e.target.checked)}
-            className="h-4 w-4 accent-violet-600"
+            className="h-3.5 w-3.5 accent-vybly-plum"
           />
           Rank by active blend
         </label>
       </div>
 
-      {/* Filters bar */}
-      <div className="mt-6 rounded-3xl glass-panel p-4 sm:p-5 space-y-4">
-        <div className="grid gap-3 md:grid-cols-12">
+      {/* Filters Bar */}
+      <div className="mt-8 space-y-5 border-b border-vybly-border pb-7">
+        <div className="grid gap-4 md:grid-cols-12">
           <div className="relative md:col-span-5">
-            <Search className="absolute left-3.5 top-3 h-4 w-4 text-vybly-muted" />
+            <Search className="absolute left-3.5 top-3 h-4 w-4 text-vybly-subtle" strokeWidth={1.5} />
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search satin dress, kitten heels, pearl necklace..."
+              placeholder="Search slip dress, Mary Janes, baguette bag, gold hoops..."
               className="input-soft pl-10"
             />
           </div>
@@ -120,50 +123,54 @@ export default function ExplorePage() {
             >
               <option value="match">Sort: Best Vibe Match</option>
               <option value="featured">Sort: Featured</option>
-              <option value="price_asc">Sort: Price Low → High</option>
-              <option value="price_desc">Sort: Price High → Low</option>
+              <option value="price_asc">Sort: Price Low to High</option>
+              <option value="price_desc">Sort: Price High to Low</option>
               <option value="rating">Sort: Top Rated</option>
             </select>
           </div>
 
-          <div className="flex items-center gap-3 rounded-2xl bg-white/75 border border-violet-200/70 px-4 py-2 md:col-span-4">
-            <SlidersHorizontal className="h-4 w-4 shrink-0 text-violet-600" />
+          <div className="flex items-center gap-3 border border-vybly-border bg-vybly-cream px-4 py-2 md:col-span-4">
+            <SlidersHorizontal className="h-4 w-4 shrink-0 text-vybly-subtle" strokeWidth={1.5} />
             <div className="flex-1">
-              <div className="flex justify-between text-[11px] font-bold text-vybly-muted">
+              <div className="flex justify-between text-[11px] uppercase tracking-[0.1em] text-vybly-muted">
                 <span>Max price</span>
-                <span className="text-vybly-ink">{maxPrice >= 6000 ? 'Any' : `₹${maxPrice.toLocaleString('en-IN')}`}</span>
+                <span className="text-vybly-ink font-medium">
+                  {maxPrice >= MAX_PRICE_LIMIT ? 'Any' : `₹${maxPrice.toLocaleString('en-IN')}`}
+                </span>
               </div>
               <input
                 type="range"
                 min={800}
-                max={6000}
+                max={MAX_PRICE_LIMIT}
                 step={200}
                 value={maxPrice}
                 onChange={(e) => setMaxPrice(Number(e.target.value))}
-                className="vibe-slider mt-1 w-full"
+                className="vibe-slider mt-1.5 w-full"
               />
             </div>
           </div>
         </div>
 
-        {/* Category pills */}
+        {/* Category Tabs */}
         <div className="flex flex-wrap items-center gap-2">
           <button
             onClick={() => setCategory('all')}
-            className={`rounded-full px-3.5 py-1.5 text-xs font-bold transition ${
-              category === 'all' ? 'bg-vybly-ink text-white' : 'bg-white/75 text-vybly-ink hover:bg-white'
+            className={`px-3.5 py-1.5 text-[11px] uppercase tracking-[0.1em] transition-colors border ${
+              category === 'all'
+                ? 'border-vybly-ink bg-vybly-ink text-vybly-ivory'
+                : 'border-vybly-border text-vybly-charcoal hover:border-vybly-ink'
             }`}
           >
-            All Categories
+            All
           </button>
           {categories.map((cat) => (
             <button
               key={cat.slug}
               onClick={() => setCategory(cat.slug)}
-              className={`rounded-full px-3.5 py-1.5 text-xs font-bold transition ${
+              className={`px-3.5 py-1.5 text-[11px] uppercase tracking-[0.1em] transition-colors border ${
                 category === cat.slug
-                  ? 'bg-vybly-ink text-white'
-                  : 'bg-white/75 text-vybly-ink hover:bg-white'
+                  ? 'border-vybly-ink bg-vybly-ink text-vybly-ivory'
+                  : 'border-vybly-border text-vybly-charcoal hover:border-vybly-ink'
               }`}
             >
               {cat.name}
@@ -171,38 +178,38 @@ export default function ExplorePage() {
           ))}
         </div>
 
-        {/* Aesthetic pills */}
-        <div className="flex flex-wrap items-center gap-1.5">
+        {/* Mood Filters */}
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2 pt-1">
+          <span className="text-[11px] uppercase tracking-[0.14em] text-vybly-subtle">Mood:</span>
           <button
             onClick={() => setAesthetic('all')}
-            className={`rounded-full px-3 py-1 text-xs font-semibold transition ${
+            className={`text-[12px] transition-colors ${
               aesthetic === 'all'
-                ? 'bg-violet-600 text-white'
-                : 'bg-violet-50/80 text-vybly-ink hover:bg-violet-100'
+                ? 'font-medium text-vybly-plum underline underline-offset-4'
+                : 'text-vybly-muted hover:text-vybly-ink'
             }`}
           >
-            All Vibes
+            All
           </button>
           {aesthetics.map((aes) => (
             <button
               key={aes.slug}
               onClick={() => setAesthetic(aes.slug)}
-              className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-semibold transition ${
+              className={`text-[12px] transition-colors ${
                 aesthetic === aes.slug
-                  ? 'bg-violet-600 text-white shadow-sm'
-                  : 'bg-white/80 text-vybly-ink hover:bg-white border border-violet-100'
+                  ? 'font-medium text-vybly-plum underline underline-offset-4'
+                  : 'text-vybly-muted hover:text-vybly-ink'
               }`}
             >
-              <AestheticIcon slug={aes.slug} className="h-3.5 w-3.5" />
               {aes.name}
             </button>
           ))}
-          {(search || category !== 'all' || aesthetic !== 'all' || maxPrice < 6000) && (
+          {hasActiveFilters && (
             <button
               onClick={clearFilters}
-              className="ml-auto inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-bold text-rose-600 hover:bg-rose-50"
+              className="ml-auto inline-flex items-center gap-1 text-[11px] uppercase tracking-[0.1em] text-vybly-plum hover:underline"
             >
-              <X className="h-3.5 w-3.5" /> Reset
+              <X className="h-3.5 w-3.5" /> Clear filters
             </button>
           )}
         </div>
@@ -210,33 +217,37 @@ export default function ExplorePage() {
 
       {/* Product Grid */}
       {loading ? (
-        <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-10 grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
           {Array.from({ length: 8 }).map((_, i) => (
-            <div key={i} className="h-72 animate-pulse rounded-3xl bg-white/60 border border-white" />
+            <div key={i} className="space-y-3">
+              <div className="aspect-[3/4] animate-pulse bg-vybly-blush/50" />
+              <div className="h-3 w-1/3 animate-pulse bg-vybly-border/60" />
+              <div className="h-5 w-3/4 animate-pulse bg-vybly-border/60" />
+            </div>
           ))}
         </div>
       ) : fetchError ? (
-        <div className="mt-12 rounded-4xl glass-panel p-12 text-center">
-          <SearchX className="mx-auto h-10 w-10 text-rose-400" />
-          <h3 className="mt-3 text-xl font-bold text-vybly-ink">Couldn&apos;t load products</h3>
+        <div className="mt-12 border border-rose-200 bg-rose-50 p-12 text-center">
+          <SearchX className="mx-auto h-8 w-8 text-rose-400" strokeWidth={1.5} />
+          <h3 className="mt-3 font-display text-2xl text-vybly-ink">Could not load collection</h3>
           <p className="mt-1 text-sm text-vybly-muted">{fetchError}</p>
-          <button onClick={() => setReloadKey((k) => k + 1)} className="btn-primary mt-5">
+          <button onClick={() => setReloadKey((k) => k + 1)} className="btn-primary mt-6">
             Try again
           </button>
         </div>
       ) : products.length === 0 ? (
-        <div className="mt-12 rounded-4xl glass-panel p-12 text-center">
-          <SearchX className="mx-auto h-10 w-10 text-violet-400" />
-          <h3 className="mt-3 text-xl font-bold text-vybly-ink">No matching vibes yet</h3>
+        <div className="mt-12 border border-vybly-border bg-vybly-cream p-12 text-center">
+          <SearchX className="mx-auto h-8 w-8 text-vybly-subtle" strokeWidth={1.5} />
+          <h3 className="mt-3 font-display text-2xl text-vybly-ink">No pieces match your filters</h3>
           <p className="mt-1 text-sm text-vybly-muted">
-            Try raising your max price or exploring a broader aesthetic filter.
+            Try expanding your price ceiling or clearing a mood filter.
           </p>
-          <button onClick={clearFilters} className="btn-primary mt-5">
-            Clear all filters
+          <button onClick={clearFilters} className="btn-primary mt-6">
+            Reset filters
           </button>
         </div>
       ) : (
-        <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-10 grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
           {products.map((product) => (
             <ProductCard key={product.id} product={product} />
           ))}

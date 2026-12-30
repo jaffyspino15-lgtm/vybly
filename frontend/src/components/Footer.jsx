@@ -1,65 +1,74 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { useApp } from '../context/AppContext.jsx';
-import VyblyLogo from './VyblyLogo.jsx';
+import { VyblyWordmark } from './VyblyLogo.jsx';
 
 export default function Footer() {
-  const { activeGradient, mode } = useApp();
+  const { mode } = useApp();
+
   return (
-    <footer className="mt-20 border-t border-white/70 bg-white/40 backdrop-blur-md">
-      <div className="mx-auto grid max-w-7xl gap-8 px-6 py-12 md:grid-cols-4">
-        <div className="md:col-span-2">
-          <Link to="/" className="inline-flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-2xl border border-[#e7d9e9] bg-[#f4ebf5] shadow-sm">
-              <VyblyLogo className="h-5 w-5 text-[#5d476e]" />
-            </div>
-            <span className="font-accent text-xl font-extrabold text-vybly-ink">VYBLY</span>
+    <footer className="mt-24 border-t border-vybly-border bg-vybly-cream">
+      <div className="mx-auto grid max-w-7xl gap-10 px-6 py-16 md:grid-cols-12">
+        <div className="md:col-span-5">
+          <Link to="/" aria-label="VYBLY Home">
+            <VyblyWordmark markClassName="h-7 w-7 text-vybly-ink" size="md" showTagline />
           </Link>
-          <p className="mt-3 max-w-md text-sm text-vybly-muted leading-relaxed">
-            Shop the feeling. Discover women&apos;s dresses, shoes, bags, and jewelry by vibe — then
-            assemble complete head-to-toe outfits tuned to your aesthetic and budget.
+          <p className="mt-5 max-w-sm text-[13px] leading-relaxed text-vybly-muted">
+            Contemporary women&apos;s dresses, shoes, handbags, and fine jewelry — thoughtfully
+            curated by mood, silhouette, and palette.
           </p>
-          <div className="mt-4 inline-flex items-center gap-2 rounded-full bg-white/75 border border-violet-100 px-3 py-1 text-xs font-semibold text-vybly-muted">
+          <div className="mt-6 inline-flex items-center gap-2 text-[11px] uppercase tracking-[0.14em] text-vybly-muted">
             <span
-              className={`h-2 w-2 rounded-full ${
+              className={`h-1.5 w-1.5 rounded-full ${
                 mode === 'offline'
                   ? 'bg-rose-400'
                   : mode === 'connecting'
                     ? 'bg-amber-400'
-                    : 'bg-emerald-400'
+                    : 'bg-vybly-plum'
               }`}
             />
             {mode === 'supabase'
-              ? 'Running in Supabase PostgreSQL mode'
+              ? 'Live Cloud Catalog'
               : mode === 'connecting'
-                ? 'Connecting to backend...'
+                ? 'Connecting to Studio'
                 : mode === 'offline'
-                  ? 'Backend currently unreachable'
-                  : 'Running in Local Demo Mode (auto-seeded)'}
+                  ? 'Catalog Offline'
+                  : 'Studio Preview Mode'}
           </div>
         </div>
 
-        <div>
-          <h4 className="text-sm font-bold text-vybly-ink">Discover</h4>
-          <ul className="mt-3 space-y-2 text-sm text-vybly-muted">
-            <li><Link to="/explore" className="hover:text-vybly-ink transition">Shop Dresses &amp; More</Link></li>
-            <li><Link to="/outfit" className="hover:text-vybly-ink transition">Whole Outfit Studio</Link></li>
-            <li><Link to="/mixer" className="hover:text-vybly-ink transition">Vibe Mixer</Link></li>
-            <li><Link to="/moodboards" className="hover:text-vybly-ink transition">Moodboard Studio</Link></li>
+        <div className="md:col-span-2">
+          <h4 className="editorial-kicker">Shop</h4>
+          <ul className="mt-4 space-y-2.5 text-[13px] text-vybly-muted">
+            <li><Link to="/explore?category=dresses" className="hover:text-vybly-ink transition-colors">Dresses</Link></li>
+            <li><Link to="/explore?category=shoes" className="hover:text-vybly-ink transition-colors">Shoes</Link></li>
+            <li><Link to="/explore?category=bags" className="hover:text-vybly-ink transition-colors">Bags</Link></li>
+            <li><Link to="/explore?category=jewelry" className="hover:text-vybly-ink transition-colors">Jewelry</Link></li>
           </ul>
         </div>
 
-        <div>
-          <h4 className="text-sm font-bold text-vybly-ink">Your Space</h4>
-          <ul className="mt-3 space-y-2 text-sm text-vybly-muted">
-            <li><Link to="/collections" className="hover:text-vybly-ink transition">Curated Collections</Link></li>
-            <li><Link to="/cart" className="hover:text-vybly-ink transition">Smart Vibe Cart</Link></li>
-            <li><Link to="/profile" className="hover:text-vybly-ink transition">Profile & Saved Blends</Link></li>
+        <div className="md:col-span-3">
+          <h4 className="editorial-kicker">Experience</h4>
+          <ul className="mt-4 space-y-2.5 text-[13px] text-vybly-muted">
+            <li><Link to="/outfit" className="hover:text-vybly-ink transition-colors">Whole Outfit Studio</Link></li>
+            <li><Link to="/mixer" className="hover:text-vybly-ink transition-colors">Vibe Mixer</Link></li>
+            <li><Link to="/moodboards" className="hover:text-vybly-ink transition-colors">Moodboards</Link></li>
+            <li><Link to="/swipe" className="hover:text-vybly-ink transition-colors">Style Discovery</Link></li>
+          </ul>
+        </div>
+
+        <div className="md:col-span-2">
+          <h4 className="editorial-kicker">Client Care</h4>
+          <ul className="mt-4 space-y-2.5 text-[13px] text-vybly-muted">
+            <li><Link to="/collections" className="hover:text-vybly-ink transition-colors">Seasonal Edits</Link></li>
+            <li><Link to="/cart" className="hover:text-vybly-ink transition-colors">Shopping Bag</Link></li>
+            <li><Link to="/profile" className="hover:text-vybly-ink transition-colors">Account &amp; Orders</Link></li>
           </ul>
         </div>
       </div>
-      <div className="border-t border-white/60 py-4 text-center text-xs text-vybly-muted">
-        © {new Date().getFullYear()} VYBLY — Built with calm gradients & smart curation.
+
+      <div className="border-t border-vybly-border py-5 text-center text-[11px] tracking-[0.12em] uppercase text-vybly-subtle">
+        © {new Date().getFullYear()} VYBLY. All rights reserved.
       </div>
     </footer>
   );

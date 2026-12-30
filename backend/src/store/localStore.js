@@ -54,9 +54,9 @@ function createInitialState() {
       },
     ],
     favorites: [
-      { id: makeId('fav'), user_id: demoUserId, product_id: 'prod-04', created_at: now },
-      { id: makeId('fav'), user_id: demoUserId, product_id: 'prod-41', created_at: now },
-      { id: makeId('fav'), user_id: demoUserId, product_id: 'prod-59', created_at: now },
+      { id: makeId('fav'), user_id: demoUserId, product_id: 'prod-01', created_at: now },
+      { id: makeId('fav'), user_id: demoUserId, product_id: 'prod-30', created_at: now },
+      { id: makeId('fav'), user_id: demoUserId, product_id: 'prod-53', created_at: now },
     ],
     carts: [
       {
@@ -71,7 +71,7 @@ function createInitialState() {
       {
         id: makeId('ci'),
         cart_id: 'cart_demo_vybly',
-        product_id: 'prod-04',
+        product_id: 'prod-01',
         quantity: 1,
         is_locked: true,
         slot_type: 'dress',
@@ -80,7 +80,7 @@ function createInitialState() {
       {
         id: makeId('ci'),
         cart_id: 'cart_demo_vybly',
-        product_id: 'prod-41',
+        product_id: 'prod-30',
         quantity: 1,
         is_locked: false,
         slot_type: 'shoes',
@@ -89,7 +89,7 @@ function createInitialState() {
       {
         id: makeId('ci'),
         cart_id: 'cart_demo_vybly',
-        product_id: 'prod-59',
+        product_id: 'prod-53',
         quantity: 1,
         is_locked: false,
         slot_type: 'jewelry',
@@ -141,7 +141,7 @@ function createInitialState() {
       {
         id: makeId('sc'),
         user_id: demoUserId,
-        collection_id: 'col-midnight-satin-evening',
+        collection_id: 'col-quiet-evening-edit',
         created_at: now,
       },
     ],
