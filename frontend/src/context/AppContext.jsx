@@ -26,7 +26,6 @@ export function AppProvider({ children }) {
   const [loading, setLoading] = useState(true);
   const [categories, setCategories] = useState([]);
   const [aesthetics, setAesthetics] = useState([]);
-  const [moodboardGallery, setMoodboardGallery] = useState([]);
 
   const [user, setUser] = useState(null);
   const [cart, setCart] = useState({ items: [], budget: 12000, total: 0, remaining: 12000, itemCount: 0, averageMatchScore: 0, palette: [] });
@@ -40,7 +39,7 @@ export function AppProvider({ children }) {
     setToast({ id, message, tone });
     setTimeout(() => {
       setToast((prev) => (prev && prev.id === id ? null : prev));
-    }, 2900);
+    }, 2800);
   }, []);
 
   const refreshCart = useCallback(async () => {
@@ -70,7 +69,6 @@ export function AppProvider({ children }) {
     }
   }, []);
 
-  // Initial bootstrap
   useEffect(() => {
     let mounted = true;
     async function init() {
@@ -80,7 +78,6 @@ export function AppProvider({ children }) {
         setMode(health.mode || 'local-demo');
         setCategories(meta.categories || []);
         setAesthetics(meta.aesthetics || []);
-        setMoodboardGallery(meta.moodboardGallery || []);
 
         if (getStoredToken()) {
           try {
@@ -145,7 +142,7 @@ export function AppProvider({ children }) {
       }
       setAuthModalOpen(false);
       await Promise.all([refreshCart(), refreshFavorites()]);
-      showToast(`Welcome, ${result.user?.display_name || 'Viber'}!`);
+      showToast(`Welcome, ${result.user?.display_name || 'Guest'}`);
     },
     [refreshCart, refreshFavorites, showToast]
   );
@@ -179,11 +176,11 @@ export function AppProvider({ children }) {
     setUser(null);
     setFavoriteIds(new Set());
     setCart({ items: [], budget: 12000, total: 0, remaining: 12000, itemCount: 0, averageMatchScore: 0, palette: [] });
-    showToast('Signed out gracefully', 'info');
+    showToast('Signed out', 'info');
   }, [showToast]);
 
   const requireAuthAction = useCallback(
-    (msg = 'Sign in to save your vibe') => {
+    (msg = 'Sign in to save your preferences') => {
       if (user) return true;
       showToast(msg, 'info');
       setAuthModalOpen(true);
@@ -209,12 +206,30 @@ export function AppProvider({ children }) {
   );
 
   const addToCart = useCallback(
-    async (productId, quantity = 1, isLocked = false) => {
-      if (!requireAuthAction('Sign in to add items to your vibe cart')) return null;
+    async (productId, quantity = 1, isLocked = false, silent = false) => {
+      if (!requireAuthAction('Sign in to add pieces to your bag')) return null;
       const { cart: nextCart } = await api.addToCart(productId, quantity, isLocked);
       setCart(nextCart);
-      showToast('Added to your vibe cart');
+      if (!silent) showToast('Added to bag');
       return nextCart;
+    },
+    [requireAuthAction, showToast]
+  );
+
+  const addMultipleToCart = useCallback(
+    async (entries = [], label = 'pieces') => {
+      if (!entries.length) return null;
+      if (!requireAuthAction('Sign in to add pieces to your bag')) return null;
+      let latestCart = null;
+      for (const entry of entries) {
+        const id = typeof entry === 'string' ? entry : entry.productId;
+        const locked = typeof entry === 'object' ? Boolean(entry.isLocked) : false;
+        const { cart: nextCart } = await api.addToCart(id, 1, locked);
+        latestCart = nextCart;
+      }
+      if (latestCart) setCart(latestCart);
+      showToast(`Added ${entries.length} ${label} to bag`);
+      return latestCart;
     },
     [requireAuthAction, showToast]
   );
@@ -229,7 +244,7 @@ export function AppProvider({ children }) {
     async (productId) => {
       const { cart: nextCart } = await api.removeCartItem(productId);
       setCart(nextCart);
-      showToast('Removed from cart', 'info');
+      showToast('Removed from bag', 'info');
       return nextCart;
     },
     [showToast]
@@ -251,7 +266,6 @@ export function AppProvider({ children }) {
     loading,
     categories,
     aesthetics,
-    moodboardGallery,
     user,
     setUser,
     cart,
@@ -273,6 +287,7 @@ export function AppProvider({ children }) {
     refreshFavorites,
     toggleFavorite,
     addToCart,
+    addMultipleToCart,
     updateCartItem,
     removeCartItem,
     updateCartBudget,

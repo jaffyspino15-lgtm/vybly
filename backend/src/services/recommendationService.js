@@ -3,21 +3,21 @@ import { normalizeBlend, roundMoney } from '../utils/helpers.js';
 
 const AESTHETIC_LABELS = {
   cozy: 'Cozy',
-  cyberpunk: 'Cyberpunk',
+  cyberpunk: 'Edgy',
   minimalist: 'Minimalist',
-  cottagecore: 'Cottagecore',
+  cottagecore: 'Romantic',
   y2k: 'Y2K',
-  'dark-academia': 'Dark Academia',
+  'dark-academia': 'Classic',
   'soft-girl': 'Soft Girl',
-  futuristic: 'Futuristic',
+  futuristic: 'Sculptural',
   vintage: 'Vintage',
-  scandinavian: 'Scandinavian',
+  scandinavian: 'Nordic',
 };
 
 export function buildGradientFromBlend(blend, aesthetics = []) {
   const normalized = normalizeBlend(blend);
   if (!normalized.length) {
-    return 'linear-gradient(135deg, #F5EEF4 0%, #ECE7F2 100%)';
+    return 'linear-gradient(135deg, #FCE4EC 0%, #E8D5F0 100%)';
   }
   const bySlug = new Map(aesthetics.map((a) => [a.slug, a]));
   const colors = normalized
@@ -201,29 +201,37 @@ export function buildSmartOutfit({
   products = [],
   aesthetics = [],
   mode = 'dress', // 'dress' | 'separates'
-  budget = 12000,
+  budget = 14000,
   blend = [],
   palette = [],
   lockedSlots = {},
   excludeIds = [],
   includeOuterwear = false,
+  includeAccessory = true,
   feedbackAffinity = {},
 }) {
   const safeMode = mode === 'separates' ? 'separates' : 'dress';
-  const safeBudget = Math.max(2000, Number(budget) || 12000);
+  const safeBudget = Math.max(2500, Number(budget) || 14000);
   const normalizedBlend = normalizeBlend(blend);
   const excludedSet = new Set(Array.isArray(excludeIds) ? excludeIds : []);
   const productsById = new Map(products.map((p) => [p.id, p]));
 
-  const baseSlots = OUTFIT_SLOT_CONFIG[safeMode].filter(
-    (s) => s !== 'outerwear' || includeOuterwear
-  );
+  const baseSlots = OUTFIT_SLOT_CONFIG[safeMode].filter((s) => {
+    if (s === 'outerwear') return Boolean(includeOuterwear);
+    if (s === 'accessory') return includeAccessory !== false;
+    return true;
+  });
 
   // Score all products for the vibe + palette
   const scoredBySlot = new Map();
+  const minPriceBySlot = new Map();
   for (const p of products) {
     if (p.in_stock === false) continue;
     const slot = p.slot_type || 'accessory';
+    const price = Number(p.price) || 0;
+    if (!minPriceBySlot.has(slot) || price < minPriceBySlot.get(slot)) {
+      minPriceBySlot.set(slot, price);
+    }
     const score = computeVibeScore(p, { blend: normalizedBlend, palette, feedbackAffinity });
     const entry = {
       product: p,
@@ -260,7 +268,7 @@ export function buildSmartOutfit({
     runningTotal = roundMoney(runningTotal + Number(p.price));
   }
 
-  // 2. Pick best vibe-matched item for each unlocked slot within fair budget slices
+  // 2. Pick best vibe-matched item for each unlocked slot using real per-slot minimum reserves
   const remainingSlots = baseSlots.filter((s) => !outfitSlots[s]);
   for (let i = 0; i < remainingSlots.length; i++) {
     const slot = remainingSlots[i];
@@ -271,16 +279,16 @@ export function buildSmartOutfit({
     const candidates = pool.length ? pool : fallbackPool;
     if (!candidates.length) continue;
 
-    const slotsLeftAfterThis = remainingSlots.length - i - 1;
     const remainingBudget = roundMoney(safeBudget - runningTotal);
-    const minReserve = slotsLeftAfterThis * 800;
-    const maxForSlot = Math.max(1200, remainingBudget - minReserve);
+    const minReserve = remainingSlots
+      .slice(i + 1)
+      .reduce((sum, s) => sum + (minPriceBySlot.get(s) || 1200), 0);
+    const maxForSlot = Math.max(minPriceBySlot.get(slot) || 1200, remainingBudget - minReserve);
 
-    // Prefer highest-scoring item that fits within the remaining budget allocation
+    // Prefer highest-scoring item that leaves room for remaining slots
     let pick = candidates.find((c) => Number(c.product.price) <= maxForSlot);
     if (!pick) pick = candidates.find((c) => Number(c.product.price) <= remainingBudget);
     if (!pick) {
-      // Fallback to cheapest among top-half matches so every slot is filled nicely
       pick = [...candidates].sort((a, b) => a.product.price - b.product.price || b.matchScore - a.matchScore)[0];
     }
 
@@ -303,6 +311,7 @@ export function buildSmartOutfit({
   return {
     mode: safeMode,
     includeOuterwear: Boolean(includeOuterwear),
+    includeAccessory: includeAccessory !== false,
     slots: orderedItems,
     budget: safeBudget,
     total: roundMoney(runningTotal),

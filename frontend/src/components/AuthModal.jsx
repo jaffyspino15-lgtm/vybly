@@ -49,7 +49,7 @@ export default function AuthModal() {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-vybly-ink/40 p-4 backdrop-blur-[2px]"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-vybly-text/45 p-4 backdrop-blur-[2px]"
           onClick={() => setAuthModalOpen(false)}
         >
           <motion.div
@@ -58,25 +58,25 @@ export default function AuthModal() {
             exit={{ opacity: 0, y: 8 }}
             transition={{ duration: 0.22 }}
             onClick={(e) => e.stopPropagation()}
-            className="relative w-full max-w-md border border-vybly-border bg-vybly-ivory p-7 sm:p-9 shadow-xl"
+            className="relative w-full max-w-md border border-vybly-border bg-vybly-card p-7 sm:p-9 shadow-xl"
           >
             <button
               onClick={() => setAuthModalOpen(false)}
-              className="absolute right-5 top-5 flex h-8 w-8 items-center justify-center text-vybly-muted hover:text-vybly-ink transition-colors"
+              className="absolute right-5 top-5 flex h-8 w-8 items-center justify-center text-vybly-muted hover:text-vybly-text transition-colors"
               aria-label="Close"
             >
-              <X className="h-4 w-4" strokeWidth={1.5} />
+              <X className="h-4 w-4" strokeWidth={1.6} />
             </button>
 
             <div className="mb-7 text-center">
               <div className="mx-auto mb-3 flex justify-center">
-                <VyblyMark className="h-9 w-9 text-vybly-ink" />
+                <VyblyMark className="h-9 w-9 text-vybly-text" />
               </div>
-              <h2 className="font-display text-3xl font-normal text-vybly-ink">
+              <h2 className="font-display text-3xl font-medium text-vybly-text">
                 {tab === 'login' ? 'Welcome back' : 'Create an account'}
               </h2>
               <p className="mt-1.5 text-[13px] text-vybly-muted">
-                Access saved blends, moodboards, favorites, and your bag.
+                Save your favorites, custom style blends, outfits, and orders.
               </p>
             </div>
 
@@ -89,8 +89,8 @@ export default function AuthModal() {
                 }}
                 className={`pb-2.5 text-[12px] uppercase tracking-[0.12em] transition-colors ${
                   tab === 'login'
-                    ? 'border-b border-vybly-ink font-medium text-vybly-ink'
-                    : 'text-vybly-muted hover:text-vybly-ink'
+                    ? 'border-b-2 border-vybly-primary font-medium text-vybly-primary'
+                    : 'text-vybly-muted hover:text-vybly-text'
                 }`}
               >
                 Sign in
@@ -103,8 +103,8 @@ export default function AuthModal() {
                 }}
                 className={`pb-2.5 text-[12px] uppercase tracking-[0.12em] transition-colors ${
                   tab === 'signup'
-                    ? 'border-b border-vybly-ink font-medium text-vybly-ink'
-                    : 'text-vybly-muted hover:text-vybly-ink'
+                    ? 'border-b-2 border-vybly-primary font-medium text-vybly-primary'
+                    : 'text-vybly-muted hover:text-vybly-text'
                 }`}
               >
                 Create account
@@ -119,7 +119,7 @@ export default function AuthModal() {
                   disabled={submitting}
                   className="btn-secondary w-full"
                 >
-                  <UserCheck className="h-4 w-4 text-vybly-plum" strokeWidth={1.5} />
+                  <UserCheck className="h-4 w-4 text-vybly-primary" strokeWidth={1.6} />
                   Continue with Demo Account
                 </button>
               </div>
@@ -128,7 +128,7 @@ export default function AuthModal() {
             <form onSubmit={handleSubmit} className="space-y-3.5">
               {tab === 'signup' && (
                 <div className="relative">
-                  <User className="absolute left-3.5 top-3 h-4 w-4 text-vybly-subtle" strokeWidth={1.5} />
+                  <User className="absolute left-3.5 top-3 h-4 w-4 text-vybly-muted" strokeWidth={1.6} />
                   <input
                     type="text"
                     placeholder="Full name"
@@ -141,7 +141,7 @@ export default function AuthModal() {
               )}
 
               <div className="relative">
-                <Mail className="absolute left-3.5 top-3 h-4 w-4 text-vybly-subtle" strokeWidth={1.5} />
+                <Mail className="absolute left-3.5 top-3 h-4 w-4 text-vybly-muted" strokeWidth={1.6} />
                 <input
                   type="email"
                   placeholder="Email address"
@@ -153,7 +153,7 @@ export default function AuthModal() {
               </div>
 
               <div className="relative">
-                <Lock className="absolute left-3.5 top-3 h-4 w-4 text-vybly-subtle" strokeWidth={1.5} />
+                <Lock className="absolute left-3.5 top-3 h-4 w-4 text-vybly-muted" strokeWidth={1.6} />
                 <input
                   type="password"
                   placeholder="Password (min. 6 characters)"
@@ -166,7 +166,7 @@ export default function AuthModal() {
               </div>
 
               {error && (
-                <div className="border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs text-rose-700">
+                <div className="border border-rose-300 bg-vybly-bg px-3.5 py-2.5 text-xs text-rose-700">
                   {error}
                 </div>
               )}

@@ -8,7 +8,7 @@ import ProductCard from '../components/ProductCard.jsx';
 
 export default function CollectionDetailPage() {
   const { slug } = useParams();
-  const { user, addToCart, requireAuthAction, showToast } = useApp();
+  const { user, addMultipleToCart, requireAuthAction, showToast } = useApp();
   const [collection, setCollection] = useState(null);
   const [loading, setLoading] = useState(true);
   const [addingAll, setAddingAll] = useState(false);
@@ -41,13 +41,12 @@ export default function CollectionDetailPage() {
 
   const handleAddBundle = async () => {
     if (!collection?.products?.length) return;
-    if (!requireAuthAction('Sign in to add this full edit to your bag')) return;
     setAddingAll(true);
     try {
-      for (const product of collection.products) {
-        await addToCart(product.id, 1);
-      }
-      showToast(`Added all ${collection.products.length} pieces from ${collection.title}`);
+      await addMultipleToCart(
+        collection.products.map((p) => p.id),
+        `pieces from ${collection.title}`
+      );
     } finally {
       setAddingAll(false);
     }

@@ -111,18 +111,6 @@ export const api = {
   deleteCollection: (id) => apiRequest(`/collections/${id}`, { method: 'DELETE' }),
   toggleSaveCollection: (id) => apiRequest(`/collections/${id}/save`, { method: 'POST' }),
 
-  // Moodboards
-  matchMoodboard: (payload) => apiRequest('/moodboards/match', { method: 'POST', body: payload }),
-  getMoodboards: () => apiRequest('/moodboards'),
-  createMoodboard: (payload) => apiRequest('/moodboards', { method: 'POST', body: payload }),
-  updateMoodboard: (id, payload) => apiRequest(`/moodboards/${id}`, { method: 'PATCH', body: payload }),
-  deleteMoodboard: (id) => apiRequest(`/moodboards/${id}`, { method: 'DELETE' }),
-  uploadMoodboardImage: (file) => {
-    const fd = new FormData();
-    fd.append('image', file);
-    return apiRequest('/moodboards/upload', { method: 'POST', body: fd, isFormData: true });
-  },
-
   // Cart & Smart Vibe Cart
   getCart: () => apiRequest('/cart'),
   updateCartBudget: (budget) => apiRequest('/cart/budget', { method: 'PATCH', body: { budget } }),

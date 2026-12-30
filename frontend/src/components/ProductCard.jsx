@@ -9,9 +9,9 @@ export default function ProductCard({ product, compact = false }) {
   const isFav = favoriteIds.has(product.id) || product.isFavorite;
 
   return (
-    <article className="group flex flex-col bg-transparent">
+    <article className="group flex flex-col border border-vybly-border bg-vybly-card transition-all duration-300 hover:border-vybly-primary hover:shadow-card">
       {/* Portrait fashion image frame */}
-      <div className="relative aspect-[3/4] overflow-hidden bg-vybly-blush/50 border border-vybly-border/80">
+      <div className="relative aspect-[3/4] overflow-hidden bg-vybly-bg">
         <Link to={`/products/${product.slug}`} className="block h-full w-full">
           <img
             src={product.image_url}
@@ -21,43 +21,43 @@ export default function ProductCard({ product, compact = false }) {
           />
         </Link>
 
-        {/* Match score subtle editorial tag */}
+        {/* Match score badge */}
         {product.matchScore !== undefined && (
-          <span className="pointer-events-none absolute left-3 top-3 bg-vybly-ivory/92 px-2 py-0.5 text-[10px] font-medium tracking-[0.1em] uppercase text-vybly-ink backdrop-blur-sm">
+          <span className="pointer-events-none absolute left-2.5 top-2.5 border border-vybly-border bg-vybly-accent/95 px-2 py-0.5 text-[10px] font-medium tracking-[0.08em] uppercase text-vybly-text">
             {product.matchScore}% match
           </span>
         )}
 
-        {/* Favorite toggle */}
+        {/* Favorite button */}
         <button
           type="button"
           onClick={() => toggleFavorite(product.id)}
-          className={`absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-full transition-colors ${
+          className={`absolute right-2.5 top-2.5 flex h-8 w-8 items-center justify-center rounded-full border transition-colors ${
             isFav
-              ? 'bg-vybly-plum text-vybly-ivory'
-              : 'bg-vybly-ivory/85 text-vybly-ink hover:bg-vybly-ivory'
+              ? 'border-vybly-primary bg-vybly-primary text-vybly-bg'
+              : 'border-vybly-border bg-vybly-bg/90 text-vybly-text hover:bg-vybly-accent'
           }`}
           aria-label={isFav ? 'Remove from favorites' : 'Add to favorites'}
         >
           <Heart className={`h-3.5 w-3.5 ${isFav ? 'fill-current' : ''}`} strokeWidth={1.6} />
         </button>
 
-        {/* Quick add bar slides up gently on hover */}
+        {/* Always-accessible quick add on hover (touch-friendly via footer button too) */}
         <button
           type="button"
           onClick={() => addToCart(product.id, 1)}
-          className="absolute inset-x-0 bottom-0 flex items-center justify-center gap-1.5 bg-vybly-ink/90 py-2.5 text-[11px] font-medium uppercase tracking-[0.14em] text-vybly-ivory opacity-0 transition-all duration-300 group-hover:opacity-100 hover:bg-vybly-plum"
+          className="absolute inset-x-0 bottom-0 flex items-center justify-center gap-1.5 bg-vybly-primary/95 py-2.5 text-[11px] font-medium uppercase tracking-[0.14em] text-vybly-bg opacity-0 transition-all duration-300 group-hover:opacity-100 hover:bg-vybly-primary-hover"
           aria-label={`Add ${product.name} to bag`}
         >
-          <Plus className="h-3.5 w-3.5" strokeWidth={1.6} />
+          <Plus className="h-3.5 w-3.5" strokeWidth={1.8} />
           Add to bag
         </button>
       </div>
 
-      {/* Editorial caption */}
-      <div className={`flex flex-1 flex-col ${compact ? 'pt-2.5' : 'pt-3.5'}`}>
+      {/* Details */}
+      <div className={`flex flex-1 flex-col ${compact ? 'p-3' : 'p-3.5'}`}>
         <div className="flex items-center justify-between gap-2">
-          <span className="truncate text-[10px] font-medium uppercase tracking-[0.14em] text-vybly-subtle">
+          <span className="truncate text-[10px] font-medium uppercase tracking-[0.12em] text-vybly-muted">
             {product.brand || product.category_name}
           </span>
           <div className="flex shrink-0 items-center gap-1">
@@ -73,17 +73,33 @@ export default function ProductCard({ product, compact = false }) {
         </div>
 
         <Link to={`/products/${product.slug}`} className="mt-1">
-          <h3 className="line-clamp-1 font-display text-[19px] font-normal leading-snug text-vybly-ink transition-colors group-hover:text-vybly-plum">
+          <h3 className="line-clamp-1 font-display text-[19px] font-medium leading-snug text-vybly-text transition-colors group-hover:text-vybly-primary">
             {product.name}
           </h3>
         </Link>
 
-        <div className="mt-auto flex items-baseline justify-between gap-2 pt-1.5">
-          <span className="text-[13px] font-normal tracking-[0.02em] text-vybly-charcoal">
+        {!compact && product.reasons?.length > 0 && (
+          <p className="mt-0.5 line-clamp-1 text-[11px] text-vybly-primary">
+            {product.reasons[0]}
+          </p>
+        )}
+
+        <div className="mt-auto flex items-center justify-between gap-2 pt-2.5">
+          <span className="text-[14px] font-medium text-vybly-text">
             {formatPrice(product.price)}
           </span>
+          <button
+            type="button"
+            onClick={() => addToCart(product.id, 1)}
+            className="inline-flex h-7 w-7 items-center justify-center rounded-[2px] border border-vybly-border bg-vybly-bg text-vybly-text transition-colors hover:bg-vybly-primary hover:border-vybly-primary hover:text-vybly-bg sm:hidden"
+            aria-label={`Quick add ${product.name}`}
+          >
+            <Plus className="h-3.5 w-3.5" />
+          </button>
           {!compact && product.category_name && (
-            <span className="text-[11px] text-vybly-subtle">{product.category_name}</span>
+            <span className="hidden text-[11px] text-vybly-muted sm:inline">
+              {product.category_name}
+            </span>
           )}
         </div>
       </div>

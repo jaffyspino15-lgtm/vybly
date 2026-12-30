@@ -41,6 +41,7 @@ router.post('/build', optionalAuth, async (req, res, next) => {
       lockedSlots: body.lockedSlots && typeof body.lockedSlots === 'object' ? body.lockedSlots : {},
       excludeIds: Array.isArray(body.excludeIds) ? body.excludeIds : [],
       includeOuterwear: Boolean(body.includeOuterwear),
+      includeAccessory: body.includeAccessory !== false,
       feedbackAffinity,
     });
 

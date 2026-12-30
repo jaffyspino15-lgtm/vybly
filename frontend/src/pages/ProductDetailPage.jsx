@@ -79,7 +79,7 @@ export default function ProductDetailPage() {
 
       <div className="grid gap-10 lg:grid-cols-12 lg:gap-14">
         <div className="lg:col-span-6">
-          <div className="aspect-[3/4] overflow-hidden border border-vybly-border bg-vybly-blush/40">
+          <div className="aspect-[3/4] overflow-hidden border border-vybly-border bg-vybly-card">
             <img
               src={product.image_url}
               alt={product.name}
